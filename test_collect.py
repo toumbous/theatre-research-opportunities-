@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -116,6 +116,17 @@ class NormaliseTests(unittest.TestCase):
         self.assertEqual(calls["ERASMUS-EDU-2027-PEX-TEACH-ACA"]["relevance"],"general")
         self.assertNotIn("DAMU-EMBODIED-2027",{x["id"] for x in drama_education_calls(dt.date(2026,12,31))})
         self.assertEqual(list(drama_education_calls(dt.date(2027,3,10))),[])
+    def test_visual_theatre_themes(self):
+        for title,tag in [("Scenography and costume design","Σκηνογραφία & ενδυματολογία"),("Theatre architecture","Θεατρική αρχιτεκτονική & χώρος"),("Visual arts of the theatre","Θέατρο & εικαστικές τέχνες"),("Theatre and politics","Θέατρο, πολιτική & θέαμα"),("Museum education","Μουσειολογία & επιμέλεια εκθέσεων")]:
+            self.row["metadata"]["title"]=[title]
+            self.assertIn(tag,normalise(self.row,self.today)["themes"])
+        self.assertIsNone(classify("HORIZON-TEST-02","Generic cloud architecture",""))
+    def test_visual_calls_expire(self):
+        calls={x["id"]:x for x in visual_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),4)
+        self.assertEqual(calls["HOUGHTON-THEATRE-2027"]["category"],"Υποτροφία")
+        self.assertNotIn("HOUGHTON-THEATRE-2027",{x["id"] for x in visual_calls(dt.date(2027,1,16))})
+        self.assertEqual(list(visual_calls(dt.date(2027,2,8))),[])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
