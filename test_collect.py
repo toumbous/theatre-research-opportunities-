@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -152,6 +152,17 @@ class NormaliseTests(unittest.TestCase):
         self.assertNotIn("UTRECHT-HOK-2027",later)
         self.assertEqual(list(history_calls(dt.date(2027,3,16))),[])
         self.assertIn("Ιστορία βιβλίου & εκδόσεων",{x["id"]:x for x in visual_calls(dt.date(2026,12,12))}["HOUGHTON-THEATRE-2027"]["themes"])
+    def test_text_research_themes(self):
+        for title,tag in [("Corpus linguistics for humanities","Υπολογιστική ανάλυση κειμένων & σωμάτων κειμένων"),("NLP for historical literature","Γλωσσική τεχνολογία & NLP στις ανθρωπιστικές επιστήμες"),("Computational literary studies","Ψηφιακές λογοτεχνικές σπουδές"),("Translation studies","Μεταφρασεολογία & τεχνολογία μετάφρασης"),("Comparative literature","Συγκριτική λογοτεχνία & σημειωτική"),("Humanities research infrastructure","Ψηφιακές ερευνητικές υποδομές ανθρωπιστικών επιστημών")]:
+            self.row["metadata"]["title"]=[title]
+            self.assertIn(tag,normalise(self.row,self.today)["themes"])
+        self.assertIsNone(classify("HORIZON-TEST-02","NLP for industrial logistics",""))
+    def test_text_research_calls_expire(self):
+        calls={x["id"]:x for x in text_research_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),6)
+        self.assertTrue(all(x["category"]=="Call for Papers" for x in calls.values()))
+        self.assertNotIn("SIGHUM-2027",{x["id"] for x in text_research_calls(dt.date(2026,12,16))})
+        self.assertEqual(list(text_research_calls(dt.date(2027,2,2))),[])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
