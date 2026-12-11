@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise
+from collect import normalise, education_match, classify
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -57,6 +57,11 @@ class NormaliseTests(unittest.TestCase):
     def test_generic_creative_europe_not_enough(self):
         self.row["metadata"].update({"identifier":["CREA-CULT-TEST"],"title":["Administrative support"]})
         self.assertIsNone(normalise(self.row,self.today))
+    def test_digital_theatre_pedagogy(self):
+        self.assertTrue(education_match("Digital pedagogy for theatre education"))
+        self.assertFalse(education_match("VR hardware and medical education"))
+        self.assertIsNone(classify("HORIZON-CL4-2027-04-HUMAN-01","Hardware components for Virtual Worlds","performing arts"))
+        self.assertIsNone(classify("HORIZON-NATURE-2027-01-03","Biodiversity","cultural heritage"))
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
