@@ -26,3 +26,10 @@ class FeedTests(unittest.TestCase):
         self.assertTrue(relevant("Πρόσκληση υποβολής αιτήσεων χρηματοδότησης","ΓΓΕΚ"))
         self.assertFalse(relevant("Προκήρυξη πλήρωσης θέσης ερευνητή","ΓΓΕΚ"))
         self.assertFalse(relevant("Αποτελέσματα προσκλήσεων επιχορηγήσεων","Υπουργείο Πολιτισμού"))
+
+    def test_mobility_and_artistic_calls(self):
+        self.assertTrue(relevant("ΠΡΟΚΗΡΥΞΗ ΥΠΟΤΡΟΦΙΩΝ ΚΙΝΗΤΙΚΟΤΗΤΑΣ","ΙΚΥ"))
+        self.assertTrue(relevant("Open Call for Artistic Proposals","Φεστιβάλ Αθηνών Επιδαύρου"))
+        self.assertTrue(relevant("Πρόσκληση υποβολής προτάσεων","Interreg Ελλάδας"))
+        self.assertFalse(relevant("Ανοικτός διαγωνισμός προμήθειας υλικού","Φεστιβάλ Αθηνών Επιδαύρου"))
+        self.assertFalse(relevant("Αποτελέσματα υποτροφιών","ΙΚΥ"))
