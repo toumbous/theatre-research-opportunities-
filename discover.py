@@ -11,6 +11,8 @@ import urllib.parse
 import urllib.request
 import urllib.robotparser
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
+import time
 from pathlib import Path
 
 AGENT="ResearchOpportunitiesPilot"
@@ -41,7 +43,7 @@ class SafeRedirect(urllib.request.HTTPRedirectHandler):
 def get(url,hosts,limit=MAX_BYTES):
     if not allowed(url,hosts): raise ValueError("Unapproved URL")
     opener=urllib.request.build_opener(SafeRedirect(hosts))
-    with opener.open(urllib.request.Request(url,headers={"User-Agent":AGENT,"Accept":"application/rss+xml, application/atom+xml, application/xml, text/xml, text/plain"}),timeout=15) as response:
+    with opener.open(urllib.request.Request(url,headers={"User-Agent":AGENT,"Accept":"application/rss+xml, application/atom+xml, application/xml, text/xml, text/html, text/plain"}),timeout=15) as response:
         data=response.read(limit+1)
     if len(data)>limit: raise ValueError("Response too large")
     return data
@@ -71,7 +73,7 @@ def relevant(title,name):
 
 def title_deadline(title):
     plain=fold(html.unescape(re.sub(r"<[^>]*>"," ",title))).replace("\u00a0"," ")
-    prefix=r"(?:εωσ(?: και)?|μεχρι(?: και)?|προθεσμια(?: υποβολησ(?: αιτησεων| προτασεων)?)?|καταληκτικη ημερομηνια|deadline(?: for (?:applications|submissions))?|closing date|apply by)\s*[:–-]?\s*(?:τισ\s+|την\s+|τη\s+)?"
+    prefix=r"(?:εωσ(?: και)?|μεχρι(?: και)?|προθεσμια(?: υποβολησ(?: αιτησεων| προτασεων)?)?|καταληκτικη ημερομηνια|ληξη υποβολων|ληξη υποβολησ(?: αιτησεων| προτασεων)?|ολοκληρωνεται(?: την)?|deadline(?: for (?:applications|submissions))?|closing date|apply by)\s*[:–-]?\s*(?:τισ\s+|την\s+|τη\s+)?(?:δευτερα|τριτη|τεταρτη|πεμπτη|παρασκευη|σαββατο|κυριακη)?\s*"
     dates=set()
     for m in re.finditer(prefix+r"(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(20\d{2}|\d{2})\b",plain):
         day,month,year=map(int,m.groups())
@@ -94,7 +96,22 @@ def dedup_key(title):
 
 def local(tag): return tag.rsplit("}",1)[-1]
 
-def parse(data,name,hosts,today):
+class ArticleText(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.parts=[]; self.skip=0
+    def handle_starttag(self,tag,attrs):
+        if tag in ("script","style","nav","footer","header"): self.skip+=1
+    def handle_endtag(self,tag):
+        if tag in ("script","style","nav","footer","header") and self.skip: self.skip-=1
+    def handle_data(self,data):
+        if not self.skip: self.parts.append(data)
+def article_deadline(raw):
+    parser=ArticleText()
+    parser.feed(raw.decode("utf-8",errors="replace"))
+    return title_deadline(" ".join(" ".join(parser.parts).split()))
+
+def parse(data,name,hosts,today,resolve=None):
     if re.search(br"<!\s*(DOCTYPE|ENTITY)",data,re.I): raise ValueError("Unsafe XML")
     root=ET.fromstring(data)
     if local(root.tag) not in ("rss","feed","RDF"): raise ValueError("Not a syndication feed")
@@ -110,9 +127,14 @@ def parse(data,name,hosts,today):
         if not published or not today-dt.timedelta(days=45)<=published<=today: continue
         if not title or not url or not relevant(title,name): continue
         deadline=title_deadline(title+" "+child("description","summary","content"))
+        if deadline and deadline<today: continue
+        if resolve is not None:
+            page_deadline=resolve(url)
+            if page_deadline is None or (deadline and page_deadline!=deadline): continue
+            deadline=page_deadline
         if deadline is None or deadline<today: continue
         # A news publication date is NOT an application deadline.
-        records[url]={"title":title[:300],"url":url,"source":name,"published":published.isoformat(),"status":"unverified","deadline_hint":deadline.isoformat()}
+        records[url]={"title":title[:300],"url":url,"source":name,"published":published.isoformat(),"status":"unverified","deadline_hint":deadline.isoformat(),"deadline_source":"article" if resolve is not None else "feed"}
     return sorted(records.values(),key=lambda x:x["published"],reverse=True)[:30]
 
 def main():
@@ -129,12 +151,30 @@ def main():
                 if e.code not in (404,410): raise
                 robots.parse([])
             if not robots.can_fetch(AGENT,url): raise ValueError("robots.txt disallows feed")
-            found=parse(get(url,hosts),name,hosts,today)
+            # Only inspect same-host public articles permitted by robots.txt.
+            # No article text is republished. Bound network work per source.
+            attempts=0
+            def resolve(link):
+                nonlocal attempts
+                if attempts>=4 or urllib.parse.urlsplit(link).netloc!=p.netloc or not robots.can_fetch(AGENT,link): return None
+                attempts+=1
+                delay=robots.crawl_delay(AGENT) or robots.crawl_delay("*") or 2
+                if delay>15: return None
+                try:
+                    time.sleep(max(2,delay))
+                    return article_deadline(get(link,hosts))
+                except Exception as exc:
+                    print(name,"article unavailable",type(exc).__name__)
+                    return None
+            found=parse(get(url,hosts),name,hosts,today,resolve)
             report.append({"source":name,"status":"ok","count":len(found)})
             items.extend(found)
         except Exception as e:
             report.append({"source":name,"status":"unavailable","count":0})
             print(name,type(e).__name__,str(e))
+    # Individually checked official notice, including explicit expiration.
+    if today<=dt.date(2027,1,29):
+        items.append({"title":"6η Προκήρυξη Υποτροφιών ΕΛ.ΙΔ.Ε.Κ. για Υποψήφιους/ες Διδάκτορες","url":"https://gsri.gov.gr/6i-prokiryxi-ypotrofion-el-id-e-k-gia-ypopsifious-es-didaktores/","source":"ΓΓΕΚ · ΕΛΙΔΕΚ","published":"2026-11-25","status":"editorial","deadline_hint":"2027-01-29","deadline_source":"official notice","checked_on":"2026-12-12"})
     unique={}
     for item in sorted(items,key=lambda x:x["source"]!="ΕΛΙΔΕΚ",reverse=True):
         key=dedup_key(item["title"])
