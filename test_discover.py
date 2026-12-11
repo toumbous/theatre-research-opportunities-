@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from discover import parse
+from discover import parse, relevant
 
 class FeedTests(unittest.TestCase):
     def test_only_recent_relevant_local_entries(self):
@@ -20,3 +20,9 @@ class FeedTests(unittest.TestCase):
     def test_reject_dtd(self):
         with self.assertRaises(ValueError):
             parse(b"<!DOCTYPE rss><rss/>","IFTR",{"iftr.org"},dt.date(2026,12,11))
+
+    def test_greek_cultural_funding(self):
+        self.assertTrue(relevant("Προσκλήσεις επιχορηγήσεων πολιτιστικών δράσεων","Υπουργείο Πολιτισμού"))
+        self.assertTrue(relevant("Πρόσκληση υποβολής αιτήσεων χρηματοδότησης","ΓΓΕΚ"))
+        self.assertFalse(relevant("Προκήρυξη πλήρωσης θέσης ερευνητή","ΓΓΕΚ"))
+        self.assertFalse(relevant("Αποτελέσματα προσκλήσεων επιχορηγήσεων","Υπουργείο Πολιτισμού"))
