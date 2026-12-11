@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -174,6 +174,17 @@ class NormaliseTests(unittest.TestCase):
         self.row["metadata"]["title"]=["Research software engineering for humanities"]
         self.assertIn("Research Software Engineering",normalise(self.row,self.today)["themes"])
         self.assertIsNone(classify("HORIZON-TEST-02","AI agents for industrial logistics",""))
+    def test_theatre_history_themes(self):
+        for title,tag in [("History of acting","Ιστορία υποκριτικής & βιογραφίες ηθοποιών"),("History of theatre companies","Ιστορία θεατρικών θιάσων & ρεπερτορίου"),("Theatre historiography","Συγκριτική θεατρική ιστορία & πολιτισμική μεταφορά")]:
+            self.row["metadata"]["title"]=[title]
+            self.assertIn(tag,normalise(self.row,self.today)["themes"])
+        self.assertIsNone(classify("HORIZON-TEST-02","Company histories in logistics",""))
+    def test_theatre_history_calls_expire(self):
+        calls={x["id"]:x for x in theatre_history_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),3)
+        self.assertNotIn("THS-MIGRATION-2028",{x["id"] for x in theatre_history_calls(dt.date(2027,1,6))})
+        self.assertEqual(list(theatre_history_calls(dt.date(2027,2,1))),[])
+        self.assertIn("Ιστορία υποκριτικής & βιογραφίες ηθοποιών",{x["id"]:x for x in visual_calls(dt.date(2026,12,12))}["HOUGHTON-THEATRE-2027"]["themes"])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
