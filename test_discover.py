@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from discover import parse, relevant
+from discover import parse, relevant, title_deadline, dedup_key
 
 class FeedTests(unittest.TestCase):
     def test_only_recent_relevant_local_entries(self):
@@ -33,3 +33,11 @@ class FeedTests(unittest.TestCase):
         self.assertTrue(relevant("Πρόσκληση υποβολής προτάσεων","Interreg Ελλάδας"))
         self.assertFalse(relevant("Ανοικτός διαγωνισμός προμήθειας υλικού","Φεστιβάλ Αθηνών Επιδαύρου"))
         self.assertFalse(relevant("Αποτελέσματα υποτροφιών","ΙΚΥ"))
+
+    def test_audited_false_positives(self):
+        for title in ("Προκήρυξη θέσης Ερευνητή Φυσικής Χημείας","Προκηρύξεις θέσεων Ερευνητών για το Ελληνικό Ινστιτούτο Παστέρ","Πρόσκληση επιλογής Εμπειρογνωμόνων για αξιολόγηση ερευνητικών προτάσεων","Δημοσίευση αρχείου συχνών ερωτήσεων-απαντήσεων για την Πρόσκληση","3η Τροποποίηση του Καταλόγου Χρηματοδότησης"):
+            self.assertFalse(relevant(title,"ΓΓΕΚ"),title)
+    def test_expired_explicit_deadline(self):
+        self.assertEqual(title_deadline("Παράταση προθεσμίας υποβολής προτάσεων επιχορήγησης έως και τις 07/12/2026"),dt.date(2026,12,7))
+    def test_duplicate_elidek_doctoral(self):
+        self.assertEqual(dedup_key("6η Προκήρυξη Υποτροφιών ΕΛ.ΙΔ.Ε.Κ. για Υποψήφιους/ες Διδάκτορες"),dedup_key("Νέα Προκήρυξη Υποτροφιών ΕΛ.ΙΔ.Ε.Κ. για Υποψήφιους/ες Διδάκτορες συνολικού προϋπολογισμού 6,9 εκατ. ευρώ"))
