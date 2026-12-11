@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify
+from collect import normalise, education_match, classify, editorial_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -62,6 +62,23 @@ class NormaliseTests(unittest.TestCase):
         self.assertFalse(education_match("VR hardware and medical education"))
         self.assertIsNone(classify("HORIZON-CL4-2027-04-HUMAN-01","Hardware components for Virtual Worlds","performing arts"))
         self.assertIsNone(classify("HORIZON-NATURE-2027-01-03","Biodiversity","cultural heritage"))
+    def test_applied_theatre_themes(self):
+        self.row["metadata"]["title"]=["Community theatre and migration"]
+        item=normalise(self.row,self.today)
+        self.assertIn("Εφαρμοσμένο & κοινοτικό θέατρο",item["themes"])
+    def test_targeted_jean_monnet(self):
+        self.assertEqual(classify("ERASMUS-JMO-2027-HEI-TCH-RSCH-MODULE","Jean Monnet Modules","")[0],"general")
+        self.assertIsNone(classify("ERASMUS-JMO-2027-OTHER","Unrelated Jean Monnet call",""))
+    def test_targeted_cerv(self):
+        self.row["metadata"].update({"identifier":["CERV-2026-CITIZENS-REM-HISTMIGRATION"],"title":["Migration and multicultural societies"]})
+        item=normalise(self.row,self.today)
+        self.assertEqual(item["programme"],"CERV")
+        self.assertIn("Θέατρο της διασποράς & μετανάστευση",item["themes"])
+    def test_editorial_calls_expire(self):
+        entries=list(editorial_calls(dt.date(2026,12,12)))
+        self.assertEqual(len(entries),4)
+        self.assertNotIn("PRINCETON-SEEGER-2027",{x["id"] for x in editorial_calls(dt.date(2027,1,6))})
+        self.assertEqual(list(editorial_calls(dt.date(2027,2,25))),[])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
