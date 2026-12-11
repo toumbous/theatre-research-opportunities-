@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich, external_funding, remaining_calls, extend_scope, REMAINING_THEMES
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich, external_funding, remaining_calls, extend_scope, REMAINING_THEMES, collect_queries
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -242,6 +242,32 @@ class NormaliseTests(unittest.TestCase):
         for tag in REMAINING_THEMES:
             self.assertTrue(any(x.get("funding_kind")=="research" and tag in x["themes"] for x in grants),tag)
 
+    def test_parallel_collection_preserves_order_and_partial_results(self):
+        import copy
+        calls=[]
+        def fake_search(term,page):
+            calls.append((term,page))
+            if term=="failed" and page==2: raise OSError("test failure")
+            row=copy.deepcopy(self.row)
+            row["metadata"]["identifier"]=["HORIZON-TEST-"+("FAIL" if term=="failed" else "SAME")]
+            row["metadata"]["title"]=["Digital heritage for museums "+term]
+            return ([row]*50,150) if term in ("capped","failed") else ([row],1)
+        terms=["first","failed","capped","last","first"]
+        records,failures,successful,capped=collect_queries(terms,self.today,fake_search)
+        self.assertEqual(failures,["failed"])
+        self.assertEqual(successful,3)
+        self.assertEqual(capped,[])
+        self.assertIn("HORIZON-TEST-FAIL",records)
+        self.assertTrue(records["HORIZON-TEST-SAME"]["title"].endswith("last"))
+        self.assertEqual(calls.count(("first",1)),1)
+        self.assertEqual({page for term,page in calls if term=="capped"},{1,2,3})
+    def test_parallel_collection_reports_page_cap(self):
+        def fake_search(term,page):
+            return [self.row]*50,200
+        records,failures,successful,capped=collect_queries(["large"],self.today,fake_search)
+        self.assertEqual(successful,1)
+        self.assertEqual(capped,["large"])
+        self.assertFalse(failures)
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
