@@ -4,6 +4,7 @@ import email.utils
 import html
 import json
 import re
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -13,6 +14,10 @@ from pathlib import Path
 
 AGENT="ResearchOpportunitiesPilot"
 SOURCES=[
+    ("ΙΚΥ","https://www.iky.gr/feed/",{"iky.gr","www.iky.gr"}),
+    ("Interreg Ελλάδας","https://interreg.gr/feed/",{"interreg.gr","www.interreg.gr"}),
+    ("Φεστιβάλ Αθηνών Επιδαύρου","https://aefestival.gr/feed/",{"aefestival.gr","www.aefestival.gr"}),
+    ("Σύγχρονος Πολιτισμός ΥΠΠΟ","https://contemporary.culture.gov.gr/feed/",{"contemporary.culture.gov.gr"}),
     ("Υπουργείο Πολιτισμού","https://portal.culture.gov.gr/feed/",{"portal.culture.gov.gr"}),
     ("ΓΓΕΚ","https://gsri.gov.gr/feed/",{"gsri.gov.gr","www.gsri.gov.gr"}),
     ("IFTR","https://iftr.org/feed/",{"iftr.org","www.iftr.org"}),
@@ -50,11 +55,17 @@ def date_of(value):
     if result.tzinfo is None: result=result.replace(tzinfo=dt.timezone.utc)
     return result.astimezone(dt.timezone.utc).date()
 
-GREEK_FUNDING=r"(?i)επιχορηγ|χρηματοδ[όο]τη|υποτροφ|ερευνητικ[ώωόοήηάα]|πολιτιστικ[ώωόοήηάα]|υποβολ[ήη].{0,30}προτ[άα]σ"
-GREEK_EXCLUDE=r"(?i)πλήρωση.{0,30}θέσ|σύναψη.{0,30}συμβάσ|προμήθεια|ανάδοχ|κατακύρωση|αποτελέσματα|πίνακ[αε]ς|διαγωνισμ[όο]ς"
+def fold(text):
+    return "".join(x for x in unicodedata.normalize("NFD",text.casefold()) if not unicodedata.combining(x))
+
 def relevant(title,name):
-    if name in ("Υπουργείο Πολιτισμού","ΓΓΕΚ"):
-        return bool(re.search(GREEK_FUNDING,title) and not re.search(GREEK_EXCLUDE,title) and re.search(r"(?i)προσκλ[ήη]|προκ[ήη]ρυ|παρ[άα]ταση|υποβολ[ήη]|open call",title))
+    plain=fold(title)
+    excluded=r"πληρωση.{0,30}θεσ|συναψη.{0,30}συμβασ|προμηθει|αναδοχ|κατακυρω|αποτελεσμα|πινακ[αε]|διαγωνισμ|προσληψ|procurement|tender|vacanc|award results"
+    if re.search(excluded,plain): return False
+    call=r"προσκλ|προκηρυ|παραταση|υποβολ|open call|call for|applications"
+    if name in ("Υπουργείο Πολιτισμού","ΓΓΕΚ","ΙΚΥ","Interreg Ελλάδας","Φεστιβάλ Αθηνών Επιδαύρου","Σύγχρονος Πολιτισμός ΥΠΠΟ"):
+        topic=r"επιχορηγ|χρηματοδοτ|υποτροφ|ερευν|πολιτισ|καλλιτεχν|θεατρ|χορηγι|προτασ|κινητικοτ|fellowship|research|artis|culture|theatre|theater|performing|residenc"
+        return bool(re.search(call,plain) and re.search(topic,plain))
     return bool(re.search(CALL,title))
 
 def local(tag): return tag.rsplit("}",1)[-1]
