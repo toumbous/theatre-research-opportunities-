@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -185,6 +185,19 @@ class NormaliseTests(unittest.TestCase):
         self.assertNotIn("THS-MIGRATION-2028",{x["id"] for x in theatre_history_calls(dt.date(2027,1,6))})
         self.assertEqual(list(theatre_history_calls(dt.date(2027,2,1))),[])
         self.assertIn("Ιστορία υποκριτικής & βιογραφίες ηθοποιών",{x["id"]:x for x in visual_calls(dt.date(2026,12,12))}["HOUGHTON-THEATRE-2027"]["themes"])
+    def test_dance_themes(self):
+        for title,tag in [("Dance history","Ιστορία & θεωρία του χορού"),("Contemporary choreography","Σύγχρονος χορός & χορογραφία"),("Dance archives","Χορευτικά αρχεία & μνήμη"),("Dance and power","Χορός, σώμα & πολιτική"),("Dance pedagogy","Παιδαγωγική του χορού"),("Dance curation","Επιμέλεια χορού & φεστιβάλ")]:
+            self.row["metadata"]["title"]=[title]
+            self.assertIn(tag,normalise(self.row,self.today)["themes"])
+        self.assertIsNone(classify("HORIZON-TEST-02","Generic industrial robotics",""))
+    def test_dance_calls_dates(self):
+        calls={x["id"]:x for x in dance_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),5)
+        self.assertEqual(calls["BALLET-RUSSES-2027"]["call_status"],"forthcoming")
+        later={x["id"]:x for x in dance_calls(dt.date(2027,3,1))}
+        self.assertEqual(later["BALLET-RUSSES-2027"]["call_status"],"open")
+        self.assertNotIn("SMI-ICTMD-DANCE-2027",later)
+        self.assertEqual(list(dance_calls(dt.date(2027,5,18))),[])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
