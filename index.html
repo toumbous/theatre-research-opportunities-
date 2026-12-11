@@ -88,6 +88,13 @@ function validGrantURL(url,x){
  'EAMT-2027':"https://www.eamt2027.org/calls/",
  'HTN-GHENT-2027':"https://htn2027.ugent.be/en",
  'CCLS-2027':"https://lists.digitalhumanities.org/archives/list/eadh-topics@lists.digitalhumanities.org/thread/DAVUJQZLIA53QIAOYNOPZGMYMN43P4PM/",
+  'ASHPC-2027':"https://ashpc.eu/event/29/abstracts/",
+ 'DCAC-2027':"https://avarts.ionio.gr/dcac/2027/en/call/",
+ 'EVA-LONDON-2027':"https://www.computer-arts-society.com/news/eva-london-2027-call-for-proposals.html",
+ 'AARHUS-AI-SSH-2027':"https://arts.au.dk/en/text/conference-new-paradigms-in-ssh-responding-to-ai-and-llms",
+ 'HPSF-2027':"https://events.linuxfoundation.org/hpsf-conference/program/cfp/",
+ 'ISC-POSTERS-2027':"https://isc-hpc.com/isc-2027-opens-calls-for-the-contributed-program/",
+ 'CASAXR-2027':"https://www.cgs-network.org/casaxr27/",
  'KA220-HED-2027':'https://erasmus-plus.ec.europa.eu/programme-guide/part-b/key-action-2/cooperation-partnerships',
  'KA220-ADU-YOU-2027':'https://erasmus-plus.ec.europa.eu/programme-guide/part-b/key-action-2/cooperation-partnerships',
  'IRIS-2027':'https://www.casadegliartisti.org/open-call/iris-pratiche-della-relazione/',
@@ -106,12 +113,12 @@ function renderSpecial(){
  for(const kind of ['artistic','papers']){
   const out=$(kind+'-cards');out.replaceChildren();
   if(!info||stale(info.updated_on)){out.append(el('p','Δεν υπάρχουν πρόσφατα δεδομένα.','muted'));continue}
-  const items=records.filter(x=>specialKind(x)===kind&&x.deadline>=today()).sort((a,b)=>a.deadline.localeCompare(b.deadline));
+  const items=records.filter(x=>specialKind(x)===kind&&x.deadline>=today()&&(!x.technical_only||x.themes.some(t=>interests.has(t)))).sort((a,b)=>a.deadline.localeCompare(b.deadline));
   for(const x of items){const card=el('article');card.append(el('small',x.programme+' · '+x.category),el('h3',x.title),el('p','Επόμενη προθεσμία: '+x.deadline));if(x.rolling)card.append(el('p','Επόμενοι κύκλοι: '+x.deadlines.filter(d=>d>=today()).join(' · '),'section-note'));for(const tag of x.themes)card.append(el('span',tag,'tag'));card.append(el('p',x.reason,'section-note'));card.append(el('small','Έλεγχος πηγής: '+x.checked_on+' · επιβεβαιώστε τυχόν αλλαγές'));const url=new URL(x.url);if(validGrantURL(url,x)){const a=el('a','Επίσημη πρόσκληση ↗');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';const p=el('p');p.append(a);card.append(p)}out.append(card)}
   if(!items.length)out.append(el('p','Δεν υπάρχουν καταχωρίσεις με μη παρελθούσα προθεσμία.','empty'));
  }
 }
-const interestThemes=["Θέατρο & παραστατικές τέχνες","Ψηφιακή θεατρική εκπαίδευση","Εκπαίδευση & τέχνες","Θέατρο της διασποράς & μετανάστευση","Εφαρμοσμένο & κοινοτικό θέατρο","Κοινωνιολογία του θεάτρου","Καλλιτεχνική έρευνα","Νεοελληνικές σπουδές","Υποκριτική & σκηνοθεσία","Performance Studies & αρχαίο δράμα","Καλλιτεχνική πρακτική ως έρευνα","Θέατρο & κοινωνική συμπερίληψη","Αρχαίο δράμα & κλασική πρόσληψη","Θεατρική μετάφραση & δραματουργία","Θεατρική ιστορία & κριτική","Ψηφιακά αρχεία & τεκμηρίωση","Ψηφιακές ανθρωπιστικές επιστήμες","Πολιτισμός & κληρονομιά","Ανθρωπιστικές επιστήμες","Οριζόντιες ερευνητικές ευκαιρίες","Θεατρική & δημιουργική γραφή","Θέατρο & γλωσσική εκπαίδευση","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών","Θέατρο για παιδιά & νέους","Σκηνογραφία & ενδυματολογία","Θεατρική αρχιτεκτονική & χώρος","Θέατρο & εικαστικές τέχνες","Θέατρο, πολιτική & θέαμα","Μουσειολογία & επιμέλεια εκθέσεων","Φιλοσοφία & θεωρία του θεάτρου","Σύγχρονη φιλοσοφία & αισθητική","Σύγχρονη δραματουργία & τραγικό","Οικοφιλοσοφία & οικοκριτική των τεχνών","Μεταανθρωπισμός, ζωικότητα & ετερότητα","Ιστορία βιβλίου & εκδόσεων","Ιστορία ιδεών & διανόησης","Νεότερη ευρωπαϊκή & ελληνική ιστορία","Αποικιοκρατία & μεταποικιακή ιστορία","Ιστορία πολιτικών ιδεολογιών","Ελληνική Επανάσταση & φιλελληνισμός","Υπολογιστική ανάλυση κειμένων & σωμάτων κειμένων","Γλωσσική τεχνολογία & NLP στις ανθρωπιστικές επιστήμες","Ψηφιακές λογοτεχνικές σπουδές","Μεταφρασεολογία & τεχνολογία μετάφρασης","Συγκριτική λογοτεχνία & σημειωτική","Ψηφιακές ερευνητικές υποδομές ανθρωπιστικών επιστημών"];
+const interestThemes=["Θέατρο & παραστατικές τέχνες","Ψηφιακή θεατρική εκπαίδευση","Εκπαίδευση & τέχνες","Θέατρο της διασποράς & μετανάστευση","Εφαρμοσμένο & κοινοτικό θέατρο","Κοινωνιολογία του θεάτρου","Καλλιτεχνική έρευνα","Νεοελληνικές σπουδές","Υποκριτική & σκηνοθεσία","Performance Studies & αρχαίο δράμα","Καλλιτεχνική πρακτική ως έρευνα","Θέατρο & κοινωνική συμπερίληψη","Αρχαίο δράμα & κλασική πρόσληψη","Θεατρική μετάφραση & δραματουργία","Θεατρική ιστορία & κριτική","Ψηφιακά αρχεία & τεκμηρίωση","Ψηφιακές ανθρωπιστικές επιστήμες","Πολιτισμός & κληρονομιά","Ανθρωπιστικές επιστήμες","Οριζόντιες ερευνητικές ευκαιρίες","Θεατρική & δημιουργική γραφή","Θέατρο & γλωσσική εκπαίδευση","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών","Θέατρο για παιδιά & νέους","Σκηνογραφία & ενδυματολογία","Θεατρική αρχιτεκτονική & χώρος","Θέατρο & εικαστικές τέχνες","Θέατρο, πολιτική & θέαμα","Μουσειολογία & επιμέλεια εκθέσεων","Φιλοσοφία & θεωρία του θεάτρου","Σύγχρονη φιλοσοφία & αισθητική","Σύγχρονη δραματουργία & τραγικό","Οικοφιλοσοφία & οικοκριτική των τεχνών","Μεταανθρωπισμός, ζωικότητα & ετερότητα","Ιστορία βιβλίου & εκδόσεων","Ιστορία ιδεών & διανόησης","Νεότερη ευρωπαϊκή & ελληνική ιστορία","Αποικιοκρατία & μεταποικιακή ιστορία","Ιστορία πολιτικών ιδεολογιών","Ελληνική Επανάσταση & φιλελληνισμός","Υπολογιστική ανάλυση κειμένων & σωμάτων κειμένων","Γλωσσική τεχνολογία & NLP στις ανθρωπιστικές επιστήμες","Ψηφιακές λογοτεχνικές σπουδές","Μεταφρασεολογία & τεχνολογία μετάφρασης","Συγκριτική λογοτεχνία & σημειωτική","Ψηφιακές ερευνητικές υποδομές ανθρωπιστικών επιστημών","Research Software Engineering","Cloud, HPC & ερευνητικές υποδομές","DevOps & αυτοματοποίηση έρευνας","AI agents & τεχνητή νοημοσύνη στην έρευνα","VR/AR, WebXR & immersive πολιτισμός","Computer Graphics & animation","Διαδραστικά μέσα & ψηφιακά παιχνίδια"];
 function readLocal(key){try{const a=JSON.parse(localStorage.getItem('research-hub-v1-'+key)||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[]}catch{return []}}
 let interests=new Set(readLocal('interests').filter(x=>interestThemes.includes(x))),saved=new Set(readLocal('saved')),personalLimit=12,storageOK=true;
 function saveLocal(key,items){try{localStorage.setItem('research-hub-v1-'+key,JSON.stringify([...items]));}catch{storageOK=false}}
@@ -128,7 +135,7 @@ function personalItems(){
 }
 function renderInterestOptions(){
  const out=$('interest-options');out.replaceChildren();
- for(const t of interestThemes){const label=el('label');label.style.cssText='display:flex;align-items:flex-start;gap:8px;font-size:.92em';const input=document.createElement('input');input.type='checkbox';input.style.width='auto';input.checked=interests.has(t);input.addEventListener('change',()=>{if(input.checked)interests.add(t);else interests.delete(t);saveLocal('interests',interests);personalLimit=12;renderPersonal()});label.append(input,document.createTextNode(t));out.append(label)}
+ for(const t of interestThemes){const label=el('label');label.style.cssText='display:flex;align-items:flex-start;gap:8px;font-size:.92em';const input=document.createElement('input');input.type='checkbox';input.style.width='auto';input.checked=interests.has(t);input.addEventListener('change',()=>{if(input.checked)interests.add(t);else interests.delete(t);saveLocal('interests',interests);personalLimit=12;renderPersonal();renderSpecial();renderCalendar()});label.append(input,document.createTextNode(t));out.append(label)}
 }
 function personalURL(x){try{const u=new URL(x.url);return x.personalType==='network'?(u.protocol==='https:'&&['cost.eu','www.cost.eu'].includes(u.hostname)&&/^\/actions\/CA\d{5}\/?$/i.test(u.pathname)):validGrantURL(u,x)}catch{return false}}
 function renderPersonal(){
@@ -141,7 +148,7 @@ function renderPersonal(){
  $('personal-more').hidden=items.length<=personalLimit;
  if(!items.length&&info&&networkData)out.append(el('p','Δεν βρέθηκαν ευκαιρίες με τις τρέχουσες επιλογές. Δοκιμάστε άλλο ενδιαφέρον ή την προβολή όλων.','muted'));
 }
-$('clear-interests').addEventListener('click',()=>{interests.clear();saveLocal('interests',interests);renderInterestOptions();renderPersonal()});
+$('clear-interests').addEventListener('click',()=>{interests.clear();saveLocal('interests',interests);renderInterestOptions();renderPersonal();renderSpecial();renderCalendar()});
 $('personal-mode').addEventListener('change',()=>{personalLimit=12;renderPersonal()});
 $('personal-more').addEventListener('click',()=>{personalLimit+=12;renderPersonal()});
 renderInterestOptions();if(interests.size)$('interest-settings').open=false;
@@ -206,7 +213,7 @@ function updateSummary(){
 }
 let monthCursor=today().slice(0,7),selectedDay=null;
 function changeMonth(offset){const [y,m]=monthCursor.split('-').map(Number);const d=new Date(Date.UTC(y,m-1+offset,1));monthCursor=d.toISOString().slice(0,7);selectedDay=null;renderCalendar()}
-function deadlineMap(){const map=new Map();if(!info||stale(info.updated_on))return map;for(const x of records.filter(x=>['direct','related','general'].includes(relevanceOf(x)))){for(const date of new Set(x.deadlines||[x.deadline])){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<today())continue;if(!map.has(date))map.set(date,[]);map.get(date).push(x)}}return map}
+function deadlineMap(){const map=new Map();if(!info||stale(info.updated_on))return map;for(const x of records.filter(x=>['direct','related','general'].includes(relevanceOf(x))&&(!x.technical_only||x.themes.some(t=>interests.has(t))))){for(const date of new Set(x.deadlines||[x.deadline])){if(!/^\d{4}-\d{2}-\d{2}$/.test(date)||date<today())continue;if(!map.has(date))map.set(date,[]);map.get(date).push(x)}}return map}
 function renderCalendar(){
  const [y,m]=monthCursor.split('-').map(Number);
  $('month-label').textContent=new Intl.DateTimeFormat('el-GR',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,1)));
