@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -209,6 +209,18 @@ class NormaliseTests(unittest.TestCase):
         self.assertEqual(calls["JAMU-COMMUNITY-2027"]["category"],"Καλλιτεχνική κινητικότητα")
         self.assertNotIn("HM-ATHENS-ARTS-2027",{x["id"] for x in production_calls(dt.date(2026,12,16))})
         self.assertEqual(list(production_calls(dt.date(2027,1,18))),[])
+    def test_reviewed_funding_coverage(self):
+        calls={x["id"]:x for x in reviewed_funding(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),10)
+        self.assertEqual(calls["HORIZON-CL2-2027-01-HERITAGE-02"]["funding_kind"],"project")
+        self.assertEqual(calls["ERC-2027-COG"]["call_status"],"open")
+        self.assertEqual(calls["HORIZON-CL2-2027-01-HERITAGE-08"]["call_status"],"forthcoming")
+        first=calls["HORIZON-CL2-2027-02-HERITAGE-09-TWO-STAGE"]
+        self.assertEqual(first["deadlines"],["2027-05-04"])
+        self.assertEqual(first["second_stage"],"2027-09-30")
+        self.assertNotIn(first["id"],{x["id"] for x in reviewed_funding(dt.date(2027,5,5))})
+        for tag in ["Αρχαίο δράμα & κλασική πρόσληψη","Φιλοσοφία & θεωρία του θεάτρου","Ιστορία βιβλίου & εκδόσεων","Ψηφιακές λογοτεχνικές σπουδές","Θεατρική παραγωγή & οικονομία παραστατικών τεχνών","Ιστορία & θεωρία του χορού","Ψηφιακή θεατρική εκπαίδευση","Θέατρο & κοινωνική συμπερίληψη","Σκηνογραφία & ενδυματολογία","Ιστορία υποκριτικής & βιογραφίες ηθοποιών","Ψηφιακά αρχεία & τεκμηρίωση","Θέατρο της διασποράς & μετανάστευση","AI agents & τεχνητή νοημοσύνη στην έρευνα"]:
+            self.assertTrue(any(x["funding_kind"]=="research" and tag in x["themes"] for x in calls.values()),tag)
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
