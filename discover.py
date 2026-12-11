@@ -60,13 +60,26 @@ def fold(text):
 
 def relevant(title,name):
     plain=fold(title)
-    excluded=r"τροποποιησ.{0,50}(καταλογ|πινακ)|φυσικ.{0,10}χημ|ινστιτουτ.{0,15}παστερ|βιοιατρ|βιοχημ|νευροεπιστ|καταταξ|διορισμ|πληρωση.{0,30}θεσ|συναψη.{0,30}συμβασ|προμηθει|αναδοχ|κατακυρω|αποτελεσμα|πινακ[αε]|διαγωνισμ|προσληψ|procurement|tender|vacanc|award results"
+    excluded=r"θεσ[ηεω][ςν]?.{0,30}ερευνητ|επιλογη.{0,15}εμπειρογνωμον|συχνων ερωτησεων|οδηγιες ορθης υποβολης|τροποποιησ.{0,50}(καταλογ|πινακ)|φυσικ.{0,10}χημ|ινστιτουτ.{0,15}παστερ|βιοιατρ|βιοχημ|νευροεπιστ|καταταξ|διορισμ|πληρωση.{0,30}θεσ|συναψη.{0,30}συμβασ|προμηθει|αναδοχ|κατακυρω|αποτελεσμα|πινακ[αε]|διαγωνισμ|προσληψ|procurement|tender|vacanc|award results"
     if re.search(excluded,plain): return False
     call=r"προσκλ|προκηρυ|παραταση|υποβολ|open call|call for|applications"
     if name in ("Υπουργείο Πολιτισμού","ΓΓΕΚ","ΙΚΥ","Interreg Ελλάδας","Φεστιβάλ Αθηνών Επιδαύρου","Σύγχρονος Πολιτισμός ΥΠΠΟ"):
         topic=r"επιχορηγ|χρηματοδοτ|υποτροφ|ερευν|πολιτισ|καλλιτεχν|θεατρ|χορηγι|προτασ|κινητικοτ|fellowship|research|artis|culture|theatre|theater|performing|residenc"
         return bool(re.search(call,plain) and re.search(topic,plain))
     return bool(re.search(CALL,title))
+
+def title_deadline(title):
+    plain=fold(title)
+    match=re.search(r"(?:εως(?: και)?|μεχρι(?: και)?)\s+(?:τις\s+)?(\d{1,2})[./-](\d{1,2})[./-](20\d{2})\b",plain)
+    if not match: return None
+    try: return dt.date(int(match[3]),int(match[2]),int(match[1]))
+    except ValueError: return None
+
+def dedup_key(title):
+    plain=re.sub(r"[^\w]+"," ",fold(title)).strip()
+    if "υποτροφ" in plain and "διδακτορ" in plain and re.search(r"\b(?:ελιδεκ|ελ ιδ ε κ)\b",plain) and "μεταδιδακτορ" not in plain:
+        return "elidek-doctoral"
+    return plain
 
 def local(tag): return tag.rsplit("}",1)[-1]
 
@@ -85,6 +98,8 @@ def parse(data,name,hosts,today):
         published=date_of(child("pubDate","published","date"))
         if not published or not today-dt.timedelta(days=45)<=published<=today: continue
         if not title or not url or not relevant(title,name): continue
+        deadline=title_deadline(title)
+        if deadline and deadline<today: continue
         # A news publication date is NOT an application deadline.
         records[url]={"title":title[:300],"url":url,"source":name,"published":published.isoformat(),"status":"unverified"}
     return sorted(records.values(),key=lambda x:x["published"],reverse=True)[:30]
@@ -111,7 +126,7 @@ def main():
             print(name,type(e).__name__,str(e))
     unique={}
     for item in sorted(items,key=lambda x:x["source"]!="ΕΛΙΔΕΚ",reverse=True):
-        key=re.sub(r"[^\w]+"," ",fold(item["title"])).strip()
+        key=dedup_key(item["title"])
         unique[key]=item
     output={"updated_on":today.isoformat(),"sources":report,"items":sorted(unique.values(),key=lambda x:x["published"],reverse=True)}
     Path("discovery.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
