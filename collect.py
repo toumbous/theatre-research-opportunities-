@@ -127,7 +127,61 @@ ART = r"\b(theatre|theater|drama|performing arts|arts education|artistic|cultura
 def education_match(text):
     return bool(re.search(PEDAGOGY,text,re.I) and re.search(DIGITAL,text,re.I) and re.search(ART,text,re.I))
 
+# Reviewed 2027 topics: official ERC pages and national Horizon contact points.
+# Budgets for Cluster 2 are topic totals, NOT awards per project.
+FUNDING_TOPICS = [
+    ("HORIZON-CL2-2027-02-HERITAGE-09-TWO-STAGE","Impact-driven research on cultural heritage, arts and cultural and creative industries","2027-03-02","2027-05-04","research","20 εκατ. € συνολικός προϋπολογισμός θεματικής","RIA",["Θέατρο & παραστατικές τέχνες","Πολιτισμός & κληρονομιά","Αρχαίο δράμα & κλασική πρόσληψη","Θεατρική ιστορία & κριτική","Ιστορία υποκριτικής & βιογραφίες ηθοποιών","Ιστορία θεατρικών θιάσων & ρεπερτορίου","Συγκριτική θεατρική ιστορία & πολιτισμική μεταφορά","Ιστορία σκηνοθεσίας & σκηνική πράξη","Ιστορία & θεωρία του χορού","Νεοελληνικές σπουδές","Νεότερη ευρωπαϊκή & ελληνική ιστορία","Ψηφιακά αρχεία & τεκμηρίωση","Ψηφιακές ανθρωπιστικές επιστήμες","Ψηφιακές ερευνητικές υποδομές ανθρωπιστικών επιστημών","VR/AR, WebXR & immersive πολιτισμός","Ψηφιακή θεατρική εκπαίδευση","Εκπαίδευση & τέχνες","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών","Θέατρο για παιδιά & νέους","Θέατρο & γλωσσική εκπαίδευση","Εφαρμοσμένο & κοινοτικό θέατρο","Θέατρο & κοινωνική συμπερίληψη","Κοινωνιολογία του θεάτρου","Θέατρο της διασποράς & μετανάστευση","Υποκριτική & σκηνοθεσία","Performance Studies & αρχαίο δράμα","Καλλιτεχνική έρευνα","Καλλιτεχνική πρακτική ως έρευνα","Σκηνογραφία & ενδυματολογία","Θεατρική αρχιτεκτονική & χώρος","Θέατρο & εικαστικές τέχνες","Φιλοσοφία & θεωρία του θεάτρου","Σύγχρονη φιλοσοφία & αισθητική","Σύγχρονη δραματουργία & τραγικό","Οικοφιλοσοφία & οικοκριτική των τεχνών","Μεταανθρωπισμός, ζωικότητα & ετερότητα","Ιστορία βιβλίου & εκδόσεων","Ιστορία ιδεών & διανόησης","Ελληνική Επανάσταση & φιλελληνισμός","Μεταφρασεολογία & τεχνολογία μετάφρασης","Υπολογιστική ανάλυση κειμένων & σωμάτων κειμένων","Ψηφιακές λογοτεχνικές σπουδές","Σύγχρονος χορός & χορογραφία","Θεατρική παραγωγή & οικονομία παραστατικών τεχνών","Πολιτιστική πολιτική & θεατρικοί θεσμοί","Χορευτικά αρχεία & μνήμη"],"Ανοικτή θεματική με ελευθερία επιλογής ερευνητικού αντικειμένου. Οι ετικέτες είναι δυνητικές εφαρμογές, όχι ρητές απαιτήσεις. Απαιτούνται πρωτότυπα ευρήματα, τεκμηριωμένος κοινωνικός/πολιτιστικός αντίκτυπος ή βιώσιμη καινοτομία και κατάλληλη σύμπραξη. Δεύτερο στάδιο 30/9/2027 μόνο για επιτυχόντες πρώτου σταδίου."),
+    ("HORIZON-CL2-2027-01-HERITAGE-08","Safeguarding & transmission of intangible cultural heritage","2027-05-13","2027-09-23","research","12 εκατ. € συνολικά","RIA",["Θέατρο & παραστατικές τέχνες","Πολιτισμός & κληρονομιά","Αρχαίο δράμα & κλασική πρόσληψη","Θεατρική ιστορία & κριτική","Ιστορία υποκριτικής & βιογραφίες ηθοποιών","Ιστορία θεατρικών θιάσων & ρεπερτορίου","Συγκριτική θεατρική ιστορία & πολιτισμική μεταφορά","Ιστορία σκηνοθεσίας & σκηνική πράξη","Ιστορία & θεωρία του χορού","Νεοελληνικές σπουδές","Νεότερη ευρωπαϊκή & ελληνική ιστορία","Ψηφιακά αρχεία & τεκμηρίωση","Ψηφιακές ανθρωπιστικές επιστήμες","Ψηφιακές ερευνητικές υποδομές ανθρωπιστικών επιστημών","VR/AR, WebXR & immersive πολιτισμός","Υποκριτική & σκηνοθεσία","Χορευτικά αρχεία & μνήμη","Σύγχρονος χορός & χορογραφία","Παιδαγωγική του χορού","Σκηνογραφία & ενδυματολογία","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών","Οικοφιλοσοφία & οικοκριτική των τεχνών"],"Διαφύλαξη και μετάδοση ζωντανής άυλης κληρονομιάς, ψηφιακές/οπτικοακουστικές μέθοδοι τεκμηρίωσης, διαγενεακή μετάδοση. Θεατρική ή χορευτική πρόταση πρέπει να αποδεικνύει σύνδεση με άυλη κληρονομιά, όχι απλή ψηφιοποίηση αρχείων."),
+    ("HORIZON-CL2-2027-01-HERITAGE-04","Culture, heritage and creative industries for health and well-being","2027-05-13","2027-09-23","research","16 εκατ. € συνολικά","RIA",["Θέατρο & παραστατικές τέχνες","Πολιτισμός & κληρονομιά","Εφαρμοσμένο & κοινοτικό θέατρο","Θέατρο & κοινωνική συμπερίληψη","Κοινωνιολογία του θεάτρου","Θέατρο της διασποράς & μετανάστευση","Υποκριτική & σκηνοθεσία","Καλλιτεχνική πρακτική ως έρευνα","Σύγχρονος χορός & χορογραφία","Χορός, σώμα & πολιτική"],"Έρευνα για επιδράσεις πολιτιστικής εμπειρίας στην υγεία και ευημερία. Θεατρική/χορευτική παρέμβαση με αξιολόγηση αποτελεσμάτων και συνεργασία με κατάλληλους ειδικούς υγείας ή κοινωνικούς φορείς."),
+    ("HORIZON-CL2-2027-01-HERITAGE-05","Re-imagining the creative economy: cultural and creative sectors and the social economy","2027-05-13","2027-09-23","research","10,5 εκατ. € συνολικά","RIA",["Θέατρο & παραστατικές τέχνες","Πολιτισμός & κληρονομιά","Θεατρική παραγωγή & οικονομία παραστατικών τεχνών","Πολιτιστική πολιτική & θεατρικοί θεσμοί","Κοινωνιολογία του θεάτρου","Εφαρμοσμένο & κοινοτικό θέατρο","Επιμέλεια χορού & φεστιβάλ","Ιστορία βιβλίου & εκδόσεων"],"Έρευνα και δοκιμή μοντέλων κοινωνικής οικονομίας στις πολιτιστικές και δημιουργικές βιομηχανίες. Όχι καθαρά ιστορική μελέτη."),
+    ("HORIZON-CL2-2027-01-HERITAGE-07","Societal impact of cultural heritage","2027-05-13","2027-09-23","research","15 εκατ. € συνολικά","RIA",["Θέατρο & παραστατικές τέχνες","Πολιτισμός & κληρονομιά","Εφαρμοσμένο & κοινοτικό θέατρο","Θέατρο & κοινωνική συμπερίληψη","Κοινωνιολογία του θεάτρου","Θέατρο της διασποράς & μετανάστευση","Θέατρο για παιδιά & νέους","Θέατρο, πολιτική & θέαμα","Μουσειολογία & επιμέλεια εκθέσεων","Ιστορία ιδεών & διανόησης","Αποικιοκρατία & μεταποικιακή ιστορία"],"Ερευνητική πρόταση σε μία από τις προβλεπόμενες περιοχές: πρόσβαση νέων, φύλο/ταυτότητα ή κληρονομιά και κοινωνική συνοχή/ασφάλεια. Θεατρικά παραδείγματα μόνο με σαφή σύνδεση με τον επιλεγμένο άξονα."),
+    ("HORIZON-CL2-2027-01-TRANSFO-05","The effective use of AI in learning environments in pre-primary and primary education","2027-05-13","2027-09-23","research","12 εκατ. € συνολικά","RIA",["Ψηφιακή θεατρική εκπαίδευση","Εκπαίδευση & τέχνες","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών","Θέατρο για παιδιά & νέους","Θέατρο & γλωσσική εκπαίδευση","AI agents & τεχνητή νοημοσύνη στην έρευνα"],"Αξιολόγηση AI στη νηπιακή και πρωτοβάθμια εκπαίδευση. Δυνητική θεατρική παιδαγωγική μόνο για αυτές τις ηλικίες, με εμπειρική αξιολόγηση και δεοντολογία."),
+    ("HORIZON-CL2-2027-01-HERITAGE-02","AI4Creatives Support Platform: embracing a fair AI revolution","2027-05-13","2027-09-23","project","5 εκατ. € συνολικά","CSA",["Θέατρο & παραστατικές τέχνες","Πολιτισμός & κληρονομιά","Research Software Engineering","Cloud, HPC & ερευνητικές υποδομές","DevOps & αυτοματοποίηση έρευνας","AI agents & τεχνητή νοημοσύνη στην έρευνα","Γλωσσική τεχνολογία & NLP στις ανθρωπιστικές επιστήμες","Μεταφρασεολογία & τεχνολογία μετάφρασης","Computer Graphics & animation","Διαδραστικά μέσα & ψηφιακά παιχνίδια"],"Δημιουργία ευρωπαϊκής πλατφόρμας υποστήριξης AI για δημιουργικούς κλάδους με δίκτυο φορέων και τεχνολογικών εταίρων. Δράση συντονισμού και υποστήριξης (CSA), όχι RIA."),
+    ("ERC-2027-COG","ERC Consolidator Grant 2027","2026-09-24","2027-01-12","research","Έως 2 εκατ. € βασική επιχορήγηση / 5 έτη","ERC",["Οριζόντιες ερευνητικές ευκαιρίες"],"Έρευνα αιχμής σε οποιοδήποτε πεδίο. Συνήθως 5–15 έτη από υποστήριξη διδακτορικού, με προβλεπόμενες εξαιρέσεις. Ατομικός PI με επιλέξιμο φορέα υποδοχής."),
+    ("ERC-2027-ADG","ERC Advanced Grant 2027","2027-05-27","2027-08-26","research","Έως 2,5 εκατ. € βασική επιχορήγηση / 5 έτη","ERC",["Οριζόντιες ερευνητικές ευκαιρίες"],"Έρευνα αιχμής σε οποιοδήποτε πεδίο. Για καταξιωμένους ενεργούς ερευνητές με σημαντικό ιστορικό επιτευγμάτων. Ατομικός PI με επιλέξιμο φορέα υποδοχής."),
+    ("ERC-2027-SYG","ERC Synergy Grant 2027","2027-02-17","2027-05-11","research","Έως 10 εκατ. € βασική επιχορήγηση / 6 έτη","ERC",["Οριζόντιες ερευνητικές ευκαιρίες"],"Έρευνα αιχμής σε οποιοδήποτε πεδίο. 2–4 κύριοι ερευνητές με συμπληρωματική τεχνογνωσία και ερευνητικό πρόβλημα που απαιτεί κοινή προσπάθεια."),
+]
+FUNDING_BY_ID = {x[0]:x for x in FUNDING_TOPICS}
+
+def funding_enrich(item):
+    key=item["id"].upper()
+    topic=FUNDING_BY_ID.get(key)
+    if topic:
+        _,title,opening,deadline,kind,budget,action,tags,reason=topic
+        item["themes"]=list(dict.fromkeys(item["themes"]+tags))
+        item.update(funding_kind=kind, funding_amount=budget, action_type=action,
+                    reason=reason, relevance="general" if action=="ERC" else "related",
+                    match_type="general" if action=="ERC" else "curated_scope")
+        if action=="RIA":
+            item["applicant_note"]="Κατά κανόνα τουλάχιστον 3 ανεξάρτητοι φορείς από 3 διαφορετικές επιλέξιμες χώρες, τουλάχιστον ένας από κράτος μέλος ΕΕ. ΕΚΠΑ δυνητικά συντονιστής ή εταίρος· ελέγξτε ειδικούς όρους."
+        if key.endswith("TWO-STAGE"):
+            item["deadline"]=deadline
+            item["deadlines"]=[deadline]
+            item["second_stage"]="2027-09-30"
+    elif item.get("category")=="Χρηματοδότηση":
+        if key.startswith("KA220-"):
+            item.update(funding_kind="project",funding_amount="120.000 / 250.000 / 400.000 € ανά έργο",applicant_note="Εκπαιδευτική σύμπραξη, κατά κανόνα τουλάχιστον 3 οργανισμοί από 3 επιλέξιμες χώρες. Δεν είναι αποκλειστικά επιστημονική έρευνα.")
+            if key=="KA220-HED-2027":
+                item["themes"]=list(dict.fromkeys(item["themes"]+["Ψηφιακή θεατρική εκπαίδευση","Εκπαίδευση & τέχνες","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών","Θέατρο για παιδιά & νέους","Θέατρο & γλωσσική εκπαίδευση","Εφαρμοσμένο & κοινοτικό θέατρο","Θέατρο & κοινωνική συμπερίληψη","Κοινωνιολογία του θεάτρου","Θέατρο της διασποράς & μετανάστευση","Υποκριτική & σκηνοθεσία","Ψηφιακές ανθρωπιστικές επιστήμες","Παιδαγωγική του χορού","Καλλιτεχνική έρευνα"]))
+        elif key.startswith(("CREA-","ERASMUS-","CERV-")) or item.get("programme")=="DARIAH-EU":
+            item["funding_kind"]="project"
+        else:
+            item.setdefault("funding_kind","unclassified")
+    return item
+
+def reviewed_funding(today):
+    for id,title,opening,deadline,kind,budget,action,tags,reason in FUNDING_TOPICS:
+        if deadline<today.isoformat(): continue
+        yield funding_enrich({"id":id,"title":title,"url":PORTAL+id,"deadline":deadline,
+            "deadlines":[deadline],"programme":"Horizon Europe","source":"Επίσημο πρόγραμμα εργασίας / ERC",
+            "category":"Χρηματοδότηση","themes":[],"status":"editorial","call_status":"forthcoming" if opening>today.isoformat() else "open",
+            "opening_date":opening,"checked_on":"2026-12-12"})
+
 def classify(key,title,description):
+    if key in FUNDING_BY_ID:
+        topic=FUNDING_BY_ID[key]
+        return ("general" if topic[6]=="ERC" else "related",topic[8])
+
     if key=="ERASMUS-EDU-2027-PEX-TEACH-ACA":
         return "general","Επιμόρφωση νέων εκπαιδευτικών και σχολικών στελεχών· ψηφιακές και συμπεριληπτικές μέθοδοι. Δυνητική εφαρμογή θεατρικής παιδαγωγικής με επιλέξιμη σύμπραξη."
 
@@ -224,7 +278,16 @@ def normalise(row, today):
         except ValueError: pass
     future = sorted(set(d for d in dates if d >= today))
     if not future: return None
-    return {"id":identifier, "title":title, "url":PORTAL+urllib.parse.quote(identifier, safe=""), "deadline":future[0].isoformat(), "deadlines":[d.isoformat() for d in future], "source":"EU Funding & Tenders", "category":"Χρηματοδότηση", "programme":programme, "themes":tags, "status":"automatic", "match_type":match_type, "relevance":relevance, "reason":reason, "call_status":call_status, "opening_date":opening, "checked_on":today.isoformat()}
+    item = {"id":identifier, "title":title, "url":PORTAL+urllib.parse.quote(identifier, safe=""), "deadline":future[0].isoformat(), "deadlines":[d.isoformat() for d in future], "source":"EU Funding & Tenders", "category":"Χρηματοδότηση", "programme":programme, "themes":tags, "status":"automatic", "match_type":match_type, "relevance":relevance, "reason":reason, "call_status":call_status, "opening_date":opening, "checked_on":today.isoformat()}
+    # A second-stage deadline is not a new opportunity to enter a two-stage call.
+    if key.endswith("TWO-STAGE") and key in FUNDING_BY_ID and FUNDING_BY_ID[key][3]<today.isoformat(): return None
+    # Use explicit action type from the API only when it is readable, not numeric IDs.
+    action=" ".join(first(m,k) for k in ("typeOfAction","typeOfActionLabel","actionType","actionTypeLabel"))
+    if re.search(r"\b(HORIZON-RIA|Research and Innovation Actions?)\b",action,re.I):
+        item["funding_kind"]="research"
+    elif re.search(r"\b(HORIZON-(?:IA|CSA)|Innovation Actions?|Coordination and Support Actions?)\b",action,re.I):
+        item["funding_kind"]="project"
+    return funding_enrich(item)
 
 def search(term, page):
     query = {"bool":{"must":[{"terms":{"type":["1"]}},{"terms":{"status":["31094501","31094502"]}}]}}
@@ -400,6 +463,12 @@ def main():
         records["KA220-HED-2027"]={"id":"KA220-HED-2027","title":"Erasmus+ 2027 – Συμπράξεις συνεργασίας στην ανώτατη εκπαίδευση (KA220-HED)","url":"https://erasmus-plus.ec.europa.eu/programme-guide/part-b/key-action-2/cooperation-partnerships","deadline":"2027-03-09","deadlines":["2027-03-09"],"source":"Ευρωπαϊκή Επιτροπή · Erasmus+","category":"Χρηματοδότηση","programme":"Erasmus+","themes":[EDU_TAG,"Εκπαίδευση & τέχνες","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών"],"status":"editorial","match_type":"general","relevance":"general","reason":"Οριζόντια εκπαιδευτική χρηματοδότηση· δυνατότητα πρότασης για ψηφιακή θεατρική παιδαγωγική με διεθνείς εταίρους. Όχι ειδική πρόσκληση θεάτρου. Προθεσμία 12:00 Βρυξελλών.","call_status":"open","opening_date":"","checked_on":"2026-12-12"}
     for item in [*editorial_calls(today),*performance_calls(today),*classics_calls(today),*drama_education_calls(today),*visual_calls(today),*philosophy_calls(today),*history_calls(today),*text_research_calls(today),*technology_calls(today),*theatre_history_calls(today),*dance_calls(today),*production_calls(today)]:
         if item["id"] not in records: records[item["id"]]=item
+    # Retain registry status/dates when available, enrich by exact topic code.
+    existing={k.upper() for k in records}
+    for item in reviewed_funding(today):
+        if item["id"].upper() not in existing:
+            records[item["id"]]=item
+    records={k:funding_enrich(v) for k,v in records.items()}
     output={"updated_on":today.isoformat(),"partial":bool(failures or truncated),"failed_queries":failures,"capped_queries":truncated,"items":sorted(records.values(),key=lambda x:(x["deadline"],x["title"]))}
     (ROOT/"opportunities.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"{len(records)} candidate grants; successful queries: {successful}/{len(QUERIES)}")
