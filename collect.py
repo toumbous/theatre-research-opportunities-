@@ -131,6 +131,8 @@ def classify(key,title,description):
     if key.startswith(("CREA-MEDIA-","CREA-CROSS-")):
         if not re.search(r"\b(immersive content|creative innovation lab|virtual worlds)\b",title,re.I): return None
         return "related","Εφαρμοσμένη δημιουργική τεχνολογία · απαιτείται επιλέξιμος εταίρος"
+    if any(re.search(p,title,re.I) for p in TECH_THEMES.values()) and re.search(r"\b(humanities|cultural heritage|digital culture|theatre|theater|performing arts|creative industries|digital arts|artistic research|museums?|literature|heritage collections)\b",title,re.I):
+        return "related","Ερευνητική ή δημιουργική τεχνολογία με ρητή σύνδεση με τέχνες, πολιτισμό ή ανθρωπιστικές επιστήμες"
     if re.search(PHILOSOPHY_THEMES["Φιλοσοφία & θεωρία του θεάτρου"],title,re.I) or re.search(PHILOSOPHY_THEMES["Σύγχρονη δραματουργία & τραγικό"],title,re.I): return "related","Θεωρία, φιλοσοφία ή σύγχρονη δραματουργία"
     if any(re.search(p,title,re.I) for p in PHILOSOPHY_THEMES.values()) and re.search(r"\b(theatre|theater|drama|performance|arts|artistic|literature|humanities|aesthetics)\b",title,re.I): return "related","Διεπιστημονική φιλοσοφική ή οικοκριτική έρευνα στις τέχνες και τις ανθρωπιστικές επιστήμες"
     if any(re.search(TEXT_THEMES[t],title,re.I) for t in ("Ψηφιακές λογοτεχνικές σπουδές","Μεταφρασεολογία & τεχνολογία μετάφρασης","Συγκριτική λογοτεχνία & σημειωτική","Ψηφιακές ερευνητικές υποδομές ανθρωπιστικών επιστημών")): return "related","Συνάφεια με λογοτεχνία, μετάφραση ή ψηφιακές ερευνητικές υποδομές"
