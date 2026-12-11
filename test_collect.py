@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -138,6 +138,20 @@ class NormaliseTests(unittest.TestCase):
         self.assertTrue(all(x["category"]=="Call for Papers" for x in calls.values()))
         self.assertNotIn("ARTS-THEATRE-VRAI-2027",{x["id"] for x in philosophy_calls(dt.date(2027,1,6))})
         self.assertEqual(list(philosophy_calls(dt.date(2027,3,1))),[])
+    def test_historical_research_themes(self):
+        for title,tag in [("Book history and print culture","Ιστορία βιβλίου & εκδόσεων"),("Intellectual history","Ιστορία ιδεών & διανόησης"),("Modern European history","Νεότερη ευρωπαϊκή & ελληνική ιστορία"),("History of colonialism","Αποικιοκρατία & μεταποικιακή ιστορία"),("History of political ideologies","Ιστορία πολιτικών ιδεολογιών"),("Greek Revolution and philhellenism","Ελληνική Επανάσταση & φιλελληνισμός")]:
+            self.row["metadata"]["title"]=[title]
+            self.assertIn(tag,normalise(self.row,self.today)["themes"])
+        self.assertIsNone(classify("HORIZON-TEST-02","Modern battery manufacturing",""))
+    def test_history_calls_expire(self):
+        calls={x["id"]:x for x in history_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),4)
+        self.assertEqual(calls["NIAS-KB-2027"]["call_status"],"forthcoming")
+        later={x["id"]:x for x in history_calls(dt.date(2027,1,15))}
+        self.assertEqual(later["NIAS-KB-2027"]["call_status"],"open")
+        self.assertNotIn("UTRECHT-HOK-2027",later)
+        self.assertEqual(list(history_calls(dt.date(2027,3,16))),[])
+        self.assertIn("Ιστορία βιβλίου & εκδόσεων",{x["id"]:x for x in visual_calls(dt.date(2026,12,12))}["HOUGHTON-THEATRE-2027"]["themes"])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
