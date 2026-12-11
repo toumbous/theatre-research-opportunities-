@@ -37,14 +37,21 @@ DRAMA_EDU_THEMES = {
     "Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών": r"\b(drama (?:education|pedagogy|in education)|(?:theatre|theater) (?:education|pedagogy|in education)|arts-based (?:pedagogy|education|curriculum|teaching)|curriculum through the arts|teaching through (?:drama|theatre|theater|the arts))\b",
     "Θέατρο για παιδιά & νέους": r"\b(theatre for young audiences|theater for young audiences|children.s theatre|children.s theater|youth theatre|youth theater|theatre for (?:children|adolescents)|theater for (?:children|adolescents)|performing arts for children|theatre for children and young people)\b",
 }
-THEMES = {**SOCIAL_THEMES,**PERFORMANCE_THEMES,**CLASSICS_THEMES,**DRAMA_EDU_THEMES,
+VISUAL_THEMES = {
+    "Σκηνογραφία & ενδυματολογία": r"\b(scenograph\w*|stage design|theatre design|theater design|performance design|theatrical costume\w*|costume design|costume studies|school scenography)\b",
+    "Θεατρική αρχιτεκτονική & χώρος": r"\b(theatre architecture|theater architecture|theatrical architecture|performance space|theatrical space|stage architecture)\b",
+    "Θέατρο & εικαστικές τέχνες": r"\b(visual arts of the theatre|visual arts of theater|theatre and visual arts|theater and visual arts|theatrical visual culture|performance and visual arts|theatrical painting|stage painting)\b",
+    "Θέατρο, πολιτική & θέαμα": r"\b(political theatre|political theater|theatre and politics|theater and politics|politics of the stage|political spectacle|performance of conflict|theatrical representations of conflict)\b",
+    "Μουσειολογία & επιμέλεια εκθέσεων": r"\b(museology|museum studies|museum education|museum curat\w*|exhibition curat\w*|theatre museum|theater museum|performing arts collections)\b",
+}
+THEMES = {**SOCIAL_THEMES,**PERFORMANCE_THEMES,**CLASSICS_THEMES,**DRAMA_EDU_THEMES,**VISUAL_THEMES,
     "Θέατρο & παραστατικές τέχνες": r"\b(theatre|theater|performing arts|dramaturgy|scenography|dance|performance studies)\b",
     "Πολιτισμός & κληρονομιά": r"\b(cultural heritage|cultural and creative|creative industries|cultural diversity|culture|museums?|archives?)\b",
     "Ανθρωπιστικές επιστήμες": r"\b(humanities|arts and humanities|social sciences|historical research|philosophy)\b",
     "Ψηφιακές ανθρωπιστικές επιστήμες": r"\b(digital humanities|digital heritage|digital cultural|virtual museums?|immersive cultural|digitisation|digitization)\b",
     "Εκπαίδευση & τέχνες": r"\b(arts education|cultural education|creative education|theatre education|theater education)\b",
 }
-QUERIES = ["theatre", "performing arts", "cultural heritage", "cultural and creative", "humanities", "digital heritage", "arts education", "creative europe", "culture", "digital humanities", "Marie Sklodowska Curie", "HORIZON-CL2", "HORIZON-ERC", "ERC", "HORIZON-MSCA", "HORIZON-INFRA", "HORIZON-WIDERA", "HORIZON-CL4 virtual worlds", "HORIZON-CL2-2027-01-HERITAGE", "HORIZON-CL2-2027-02-HERITAGE", "performing arts cultural and creative industries", "theatre education digital", "drama pedagogy", "digital pedagogy arts education", "immersive learning", "ERASMUS-EDU digital education", "applied theatre", "community theatre", "diaspora theatre", "arts-based research", "modern Greek studies", "theatre sociology", "CERV-2026-CITIZENS-REM-HISTMIGRATION", "ERASMUS-JMO-HEI-TCH-RSCH-MODULE", "actor training", "Stanislavski", "performance studies ancient drama", "practice as research performing arts", "theatre social inclusion", "theatre mental health disability", "artistic residencies", "ancient Greek drama", "classical reception", "theatre translation", "theatre criticism", "theatre semiotics", "digital cultural heritage archives", "creative writing theatre pedagogy", "drama language learning", "arts based curriculum", "theatre for young audiences", "ERASMUS-EDU-2027-PEX-TEACH-ACA"]
+QUERIES = ["theatre", "performing arts", "cultural heritage", "cultural and creative", "humanities", "digital heritage", "arts education", "creative europe", "culture", "digital humanities", "Marie Sklodowska Curie", "HORIZON-CL2", "HORIZON-ERC", "ERC", "HORIZON-MSCA", "HORIZON-INFRA", "HORIZON-WIDERA", "HORIZON-CL4 virtual worlds", "HORIZON-CL2-2027-01-HERITAGE", "HORIZON-CL2-2027-02-HERITAGE", "performing arts cultural and creative industries", "theatre education digital", "drama pedagogy", "digital pedagogy arts education", "immersive learning", "ERASMUS-EDU digital education", "applied theatre", "community theatre", "diaspora theatre", "arts-based research", "modern Greek studies", "theatre sociology", "CERV-2026-CITIZENS-REM-HISTMIGRATION", "ERASMUS-JMO-HEI-TCH-RSCH-MODULE", "actor training", "Stanislavski", "performance studies ancient drama", "practice as research performing arts", "theatre social inclusion", "theatre mental health disability", "artistic residencies", "ancient Greek drama", "classical reception", "theatre translation", "theatre criticism", "theatre semiotics", "digital cultural heritage archives", "creative writing theatre pedagogy", "drama language learning", "arts based curriculum", "theatre for young audiences", "ERASMUS-EDU-2027-PEX-TEACH-ACA", "scenography costume design", "theatre architecture performance space", "theatre visual arts", "political theatre spectacle", "performing arts collections museum education"]
 STRONG = r"\b(theatre|theater|performing arts|dramaturgy|scenography|digital humanities|cultural heritage|cultural and creative|creative industries|digital heritage|arts education|cultural education|cultural participation|creative europe|museums?|heritage institutions)\b"
 def values(m, key):
     v = m.get(key, [])
@@ -92,6 +99,7 @@ def classify(key,title,description):
     if key.startswith(("CREA-MEDIA-","CREA-CROSS-")):
         if not re.search(r"\b(immersive content|creative innovation lab|virtual worlds)\b",title,re.I): return None
         return "related","Εφαρμοσμένη δημιουργική τεχνολογία · απαιτείται επιλέξιμος εταίρος"
+    if any(re.search(p,title,re.I) for p in VISUAL_THEMES.values()): return "related","Συνάφεια με σκηνογραφία, θεατρικό χώρο, πολιτικό θέατρο ή μουσειακές σπουδές"
     if any(re.search(p,title,re.I) for p in DRAMA_EDU_THEMES.values()): return "related","Συνάφεια με θεατρική παιδαγωγική, γραφή ή θέατρο για νεανικά κοινά"
     if any(re.search(p,title,re.I) for p in CLASSICS_THEMES.values()): return "related","Συνάφεια με κλασικές σπουδές, θεατρική μετάφραση ή ψηφιακή τεκμηρίωση"
     if any(re.search(p,title,re.I) for p in PERFORMANCE_THEMES.values()): return "related","Συνάφεια με υποκριτική, παραστασιακή έρευνα ή κοινωνική συμπερίληψη μέσω τέχνης"
@@ -214,6 +222,17 @@ def drama_education_calls(today):
         if deadline<today.isoformat(): continue
         yield {"id":id,"title":title,"url":url,"deadline":deadline,"deadlines":[deadline],"programme":programme,"source":programme,"category":category,"themes":themes,"status":"editorial","match_type":"general" if relevance=="general" else "title","relevance":relevance,"reason":reason,"call_status":"open","opening_date":"","checked_on":"2026-12-12"}
 
+def visual_calls(today):
+    entries=[
+        ("HOUGHTON-THEATRE-2027","Harvard Houghton Library – Visiting Fellowships (Visual Arts of the Theatre / Theatre Collection)","https://library.harvard.edu/about/grants-fellowships/houghton-library-visiting-fellowships","2027-01-15","Διεθνείς υποτροφίες","Υποτροφία","direct",["Σκηνογραφία & ενδυματολογία","Θέατρο & εικαστικές τέχνες","Θεατρική ιστορία & κριτική","Ψηφιακά αρχεία & τεκμηρίωση","Μουσειολογία & επιμέλεια εκθέσεων"],"4.500 USD για τέσσερις εβδομάδες επιτόπιας έρευνας. Ανοικτό σε όλες τις εθνικότητες και στάδια σταδιοδρομίας. Απαιτείται συγκεκριμένη λίστα τεκμηρίων Houghton, πρόταση έως 500 λέξεις, CV και συστατική επιστολή. Ταξίδι, στέγαση και τυχόν έξοδα βίζας με ευθύνη του υποτρόφου."),
+        ("EASTAP-LISBON-2027","EASTAP Lisbon 2027 – Civil Wars and the Performance of Conflict","https://eastap.com/2026/10/22/chamada-de-comunicacoes-call-for-papers-lisboa-2027/","2027-01-29","EASTAP","Call for Papers","direct",["Θέατρο, πολιτική & θέαμα","Θεατρική ιστορία & κριτική","Κοινωνιολογία του θεάτρου","Performance Studies & αρχαίο δράμα"],"Επιστημονικό συνέδριο για τη σκηνική και κοινωνική αναπαράσταση συγκρούσεων. Λισαβόνα, 22–25/9/2027. Απαιτείται καταβολή ετήσιας συνδρομής EASTAP για τους αποδεκτούς συμμετέχοντες."),
+        ("RIJKSMUSEUM-FELLOWSHIP-2027","Rijksmuseum Fellowship Programme 2027–2028","https://www.rijksmuseum.nl/en/education/university-education/fellowship","2027-02-04","Διεθνείς υποτροφίες","Υποτροφία","related",["Μουσειολογία & επιμέλεια εκθέσεων","Θέατρο & εικαστικές τέχνες","Πολιτισμός & κληρονομιά"],"Χρηματοδοτούμενη έρευνα ιστορίας της τέχνης και μουσειακών συλλογών. Δεν αφορά ειδικά το θέατρο: απαιτείται τεκμηριωμένη σύνδεση του έργου με τις συλλογές ή τη δραστηριότητα του Rijksmuseum και έλεγχος των ειδικών όρων κάθε υποτροφίας."),
+        ("ISTR-LIMINAL-2027","Irish Society for Theatre Research – Liminal Stages","https://istr.ie/istr-conference-2027/","2027-02-07","ISTR","Call for Papers","direct",["Σκηνογραφία & ενδυματολογία","Θεατρική αρχιτεκτονική & χώρος","Θεατρική ιστορία & κριτική","Θέατρο, πολιτική & θέαμα"],"Συνέδριο με ρητή θεματική σκηνογραφίας, ιστορίας και πολιτικής της σκηνής. Προθεσμία από την ευρετηριασμένη ανακοίνωση του διοργανωτή και τη δημοσίευσή της στην IASIL· το πλήρες κείμενο προστατεύεται από έλεγχο πρόσβασης."),
+    ]
+    for id,title,url,deadline,programme,category,relevance,themes,reason in entries:
+        if deadline<today.isoformat(): continue
+        yield {"id":id,"title":title,"url":url,"deadline":deadline,"deadlines":[deadline],"programme":programme,"source":programme,"category":category,"themes":themes,"status":"editorial","match_type":"title","relevance":relevance,"reason":reason,"call_status":"open","opening_date":"","checked_on":"2026-12-12"}
+
 def main():
     today=dt.datetime.now(ZoneInfo("Europe/Athens")).date()
     records={}; failures=[]; successful=0; truncated=[]
@@ -235,7 +254,7 @@ def main():
     # Dated editorial entry, expires automatically; not presented as a theatre-only call.
     if today <= dt.date(2027,3,9):
         records["KA220-HED-2027"]={"id":"KA220-HED-2027","title":"Erasmus+ 2027 – Συμπράξεις συνεργασίας στην ανώτατη εκπαίδευση (KA220-HED)","url":"https://erasmus-plus.ec.europa.eu/programme-guide/part-b/key-action-2/cooperation-partnerships","deadline":"2027-03-09","deadlines":["2027-03-09"],"source":"Ευρωπαϊκή Επιτροπή · Erasmus+","category":"Χρηματοδότηση","programme":"Erasmus+","themes":[EDU_TAG,"Εκπαίδευση & τέχνες","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών"],"status":"editorial","match_type":"general","relevance":"general","reason":"Οριζόντια εκπαιδευτική χρηματοδότηση· δυνατότητα πρότασης για ψηφιακή θεατρική παιδαγωγική με διεθνείς εταίρους. Όχι ειδική πρόσκληση θεάτρου. Προθεσμία 12:00 Βρυξελλών.","call_status":"open","opening_date":"","checked_on":"2026-12-12"}
-    for item in [*editorial_calls(today),*performance_calls(today),*classics_calls(today),*drama_education_calls(today)]:
+    for item in [*editorial_calls(today),*performance_calls(today),*classics_calls(today),*drama_education_calls(today),*visual_calls(today)]:
         if item["id"] not in records: records[item["id"]]=item
     output={"updated_on":today.isoformat(),"partial":bool(failures or truncated),"failed_queries":failures,"capped_queries":truncated,"items":sorted(records.values(),key=lambda x:(x["deadline"],x["title"]))}
     (ROOT/"opportunities.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
