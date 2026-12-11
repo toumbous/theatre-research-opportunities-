@@ -19,7 +19,7 @@ THEMES = {
     "Ψηφιακές ανθρωπιστικές επιστήμες": r"\b(digital humanities|digital heritage|digital cultural|virtual museums?|immersive cultural|digitisation|digitization)\b",
     "Εκπαίδευση & τέχνες": r"\b(arts education|cultural education|creative education|theatre education|theater education)\b",
 }
-QUERIES = ["theatre", "performing arts", "cultural heritage", "cultural and creative", "humanities", "digital heritage", "arts education", "creative europe", "culture", "digital humanities", "Marie Sklodowska Curie", "HORIZON-CL2", "HORIZON-ERC", "ERC", "HORIZON-MSCA", "HORIZON-INFRA", "HORIZON-WIDERA", "HORIZON-CL4 virtual worlds", "HORIZON-CL2-2027-01-HERITAGE", "HORIZON-CL2-2027-02-HERITAGE", "performing arts cultural and creative industries"]
+QUERIES = ["theatre", "performing arts", "cultural heritage", "cultural and creative", "humanities", "digital heritage", "arts education", "creative europe", "culture", "digital humanities", "Marie Sklodowska Curie", "HORIZON-CL2", "HORIZON-ERC", "ERC", "HORIZON-MSCA", "HORIZON-INFRA", "HORIZON-WIDERA", "HORIZON-CL4 virtual worlds", "HORIZON-CL2-2027-01-HERITAGE", "HORIZON-CL2-2027-02-HERITAGE", "performing arts cultural and creative industries", "theatre education digital", "drama pedagogy", "digital pedagogy arts education", "immersive learning", "ERASMUS-EDU digital education"]
 STRONG = r"\b(theatre|theater|performing arts|dramaturgy|scenography|digital humanities|cultural heritage|cultural and creative|creative industries|digital heritage|arts education|cultural education|cultural participation|creative europe|museums?|heritage institutions)\b"
 def values(m, key):
     v = m.get(key, [])
@@ -30,13 +30,31 @@ def programme_of(identifier):
     key = identifier.upper()
     if key.startswith(("HORIZON-", "ERC-")): return "Horizon Europe"
     if key.startswith("CREA-"): return "Creative Europe"
+    if key.startswith("ERASMUS-"): return "Erasmus+"
     return "Λοιπά ευρωπαϊκά προγράμματα"
 
 DIRECT = r"\b(theatre|theater|theatrical|performing arts|dramaturg\w*|scenograph\w*|stage performance|dramatic literature|drama education|playwright\w*|dance)\b"
 RELATED = r"\b(cultural heritage|cultural and creative|creative (industries|economy|sectors)|cultural (industries|participation|education|diversity|expression)|digital humanities|digital heritage|arts education|artistic research|arts-based research|literary works|virtual worlds|museums?|heritage institutions|cultural memory|social history of art)\b"
 EXCLUDE = r"\b(journalism|media freedom|news media|film distribution|film sales|cinema networks|physical chemistry|battery|neurorehabilitation|neurorehab|radiocarbon|climate preparedness|china.s science and technology)\b"
 GENERAL = r"\b(ERC (starting|consolidator|advanced|synergy|proof of concept)|postdoctoral fellowships|doctoral networks|cofund|choose europe for science|staff exchanges|widening participation|twinning|teaming)\b"
+EDU_TAG = "Ψηφιακή θεατρική εκπαίδευση"
+PEDAGOGY = r"\b(education|educational|pedagog\w*|teaching|learning|teacher training|didactic\w*)\b"
+DIGITAL = r"\b(digital|virtual|immersive|multimedia|interactive|AI|artificial intelligence|technology|technologies|e-learning|XR|VR|AR)\b"
+ART = r"\b(theatre|theater|drama|performing arts|arts education|artistic|cultural heritage|creative arts)\b"
+def education_match(text):
+    return bool(re.search(PEDAGOGY,text,re.I) and re.search(DIGITAL,text,re.I) and re.search(ART,text,re.I))
+
 def classify(key,title,description):
+    # Audited noise: generic technical infrastructure, unrelated sectors, 
+    # and programmes with only incidental cultural words in their descriptions.
+    if key.startswith(("HORIZON-NATURE-","HORIZON-BRIDGING-","HORIZON-NEB-","ERASMUS-JMO-")): return None
+    if key in {"HORIZON-CL4-2027-04-HUMAN-01","HORIZON-CL4-2027-04-DATA-08","HORIZON-CL2-2027-01-TRANSFO-06","CERV-2026-CITIZENS-REM-GENCRIME-1"}: return None
+    if key.startswith("ERASMUS-EDU-") and "CBHE" in key: return None
+    if re.search(r"\b(hardware components|telco edge cloud|modular construction|biodiversity)\b",title,re.I): return None
+    if education_match(title): return "related","Ψηφιακά μέσα και εκπαίδευση στις τέχνες"
+    if key in {"HORIZON-CL2-2027-01-HERITAGE-03","HORIZON-CL2-2027-01-HERITAGE-06","HORIZON-CL4-2027-04-HUMAN-02"}:
+        return "review","Πιθανή εφαρμογή στον πολιτισμό · απαιτείται ειδικός έλεγχος αντικειμένου"
+
     if re.search(EXCLUDE,title,re.I): return None
     if key.startswith(("CREA-MEDIA-","CREA-CROSS-")):
         if not re.search(r"\b(immersive content|creative innovation lab|virtual worlds)\b",title,re.I): return None
@@ -78,6 +96,7 @@ def normalise(row, today):
     if not tags:
         tags = [label for label, pattern in THEMES.items() if re.search(pattern, description, re.I)] if relevance == "review" else []
     if not tags: tags = ["Οριζόντιες ερευνητικές ευκαιρίες" if relevance == "general" else "Πολιτισμός & κληρονομιά"]
+    if education_match(title) or (education_match(description) and relevance=="review"): tags.append(EDU_TAG)
     if key.startswith("HORIZON-CL2-"): tags.append("Cluster 2 · Πολιτισμός & κοινωνία")
     opening = ""
     for field in ("startDate","openingDate","callOpeningDate"):
@@ -123,6 +142,10 @@ def main():
             failures.append(term)
             print(f"{term}: {type(exc).__name__}: {exc}")
     if not successful: raise SystemExit("All API queries failed; do not deploy an empty replacement.")
+    # Official annual call is published outside Funding & Tenders (national agencies).
+    # Dated editorial entry, expires automatically; not presented as a theatre-only call.
+    if today <= dt.date(2027,3,9):
+        records["KA220-HED-2027"]={"id":"KA220-HED-2027","title":"Erasmus+ 2027 – Συμπράξεις συνεργασίας στην ανώτατη εκπαίδευση (KA220-HED)","url":"https://erasmus-plus.ec.europa.eu/programme-guide/part-b/key-action-2/cooperation-partnerships","deadline":"2027-03-09","deadlines":["2027-03-09"],"source":"Ευρωπαϊκή Επιτροπή · Erasmus+","category":"Χρηματοδότηση","programme":"Erasmus+","themes":[EDU_TAG,"Εκπαίδευση & τέχνες"],"status":"editorial","match_type":"general","relevance":"general","reason":"Οριζόντια εκπαιδευτική χρηματοδότηση· δυνατότητα πρότασης για ψηφιακή θεατρική παιδαγωγική με διεθνείς εταίρους. Όχι ειδική πρόσκληση θεάτρου. Προθεσμία 12:00 Βρυξελλών.","call_status":"open","opening_date":"","checked_on":"2026-12-12"}
     output={"updated_on":today.isoformat(),"partial":bool(failures or truncated),"failed_queries":failures,"capped_queries":truncated,"items":sorted(records.values(),key=lambda x:(x["deadline"],x["title"]))}
     (ROOT/"opportunities.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"{len(records)} candidate grants; successful queries: {successful}/{len(QUERIES)}")
