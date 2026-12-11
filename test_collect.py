@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich, external_funding
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -221,6 +221,11 @@ class NormaliseTests(unittest.TestCase):
         self.assertNotIn(first["id"],{x["id"] for x in reviewed_funding(dt.date(2027,5,5))})
         for tag in ["Αρχαίο δράμα & κλασική πρόσληψη","Φιλοσοφία & θεωρία του θεάτρου","Ιστορία βιβλίου & εκδόσεων","Ψηφιακές λογοτεχνικές σπουδές","Θεατρική παραγωγή & οικονομία παραστατικών τεχνών","Ιστορία & θεωρία του χορού","Ψηφιακή θεατρική εκπαίδευση","Θέατρο & κοινωνική συμπερίληψη","Σκηνογραφία & ενδυματολογία","Ιστορία υποκριτικής & βιογραφίες ηθοποιών","Ψηφιακά αρχεία & τεκμηρίωση","Θέατρο της διασποράς & μετανάστευση","AI agents & τεχνητή νοημοσύνη στην έρευνα"]:
             self.assertTrue(any(x["funding_kind"]=="research" and tag in x["themes"] for x in calls.values()),tag)
+    def test_external_research_funding(self):
+        calls={x["id"]:x for x in external_funding(dt.date(2026,12,12))}
+        self.assertEqual(calls["FRITZ-THYSSEN-PROJECTS-2027"]["funding_kind"],"research")
+        self.assertEqual(funding_enrich(calls["COLUMBIA-SNF-PHI-2027"])["funding_kind"],"project")
+        self.assertEqual(list(external_funding(dt.date(2027,2,2))),[])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
