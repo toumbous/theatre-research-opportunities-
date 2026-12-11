@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -163,6 +163,14 @@ class NormaliseTests(unittest.TestCase):
         self.assertTrue(all(x["category"]=="Call for Papers" for x in calls.values()))
         self.assertNotIn("SIGHUM-2027",{x["id"] for x in text_research_calls(dt.date(2026,12,16))})
         self.assertEqual(list(text_research_calls(dt.date(2027,2,2))),[])
+    def test_technology_calls(self):
+        calls={x["id"]:x for x in technology_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),7)
+        self.assertTrue(calls["HPSF-2027"]["technical_only"])
+        self.assertFalse(calls["EVA-LONDON-2027"]["technical_only"])
+        self.assertNotIn("ASHPC-2027",{x["id"] for x in technology_calls(dt.date(2026,12,21))})
+        self.assertEqual(list(technology_calls(dt.date(2027,2,5))),[])
+        self.assertIsNone(classify("HORIZON-TEST-02","Generic HPC hardware",""))
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
