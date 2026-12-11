@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from discover import parse, relevant, title_deadline, dedup_key
+from discover import parse, relevant, title_deadline, dedup_key, article_deadline
 
 class FeedTests(unittest.TestCase):
     def test_only_recent_relevant_local_entries(self):
@@ -52,3 +52,12 @@ class FeedTests(unittest.TestCase):
         for description in ("Deadline: 7/12/26","No deadline stated","Deadline: 7/12/26; deadline: 20/12/26"):
             xml=f"<rss><channel><item><title>Call for Papers: Theatre</title><link>https://iftr.org/call/</link><pubDate>Thu, 10 Dec 2026 10:00:00 GMT</pubDate><description>{description}</description></item></channel></rss>"
             self.assertEqual(parse(xml.encode(),"IFTR",{"iftr.org"},dt.date(2026,12,12)),[],description)
+
+    def test_official_notice_deadline(self):
+        self.assertEqual(title_deadline("Λήξη Υποβολών: Παρασκευή 29 Ιανουαρίου 2027, 13:00"),dt.date(2027,1,29))
+        self.assertEqual(article_deadline("<article><p>Λήξη Υποβολών:</p><b>Παρασκευή 29 Ιανουαρίου 2027</b></article>".encode()),dt.date(2027,1,29))
+    def test_full_article_required_when_resolver_given(self):
+        data=b"<rss><channel><item><title>Call for Papers: Theatre</title><link>https://iftr.org/call/</link><pubDate>Thu, 10 Dec 2026 10:00:00 GMT</pubDate></item></channel></rss>"
+        self.assertEqual(parse(data,"IFTR",{"iftr.org"},dt.date(2026,12,12),lambda _:None),[])
+        result=parse(data,"IFTR",{"iftr.org"},dt.date(2026,12,12),lambda _:dt.date(2027,1,29))
+        self.assertEqual(result[0]["deadline_hint"],"2027-01-29")
