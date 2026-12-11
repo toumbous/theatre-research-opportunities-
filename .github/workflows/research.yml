@@ -29,9 +29,10 @@ jobs:
       - run: python -m unittest -v
       - run: python collect.py
       - run: python discover.py
+      - run: python networks.py
       - run: |
           mkdir -p build
-          cp index.html opportunities.json discovery.json build/
+          cp index.html opportunities.json discovery.json networks.json build/
           cp index.html build/embed.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
