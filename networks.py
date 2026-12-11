@@ -21,6 +21,16 @@ KEYWORDS={
     "Ψηφιακές ανθρωπιστικές επιστήμες":r"\b(digital humanities|virtual worlds|virtual reality|extended reality|immersive|digital heritage|digital cultural|generative ai in education|genai in education)\b",
     "Ανθρωπιστικές επιστήμες":r"\b(humanities|philosophy|multilingualism|history|historical)\b",
 }
+AUDIT={
+"CA25169":("direct","Έρευνα μέσω της τέχνης, μνήμη και μετανάστευση"),
+"CA24137":("direct","Το δίκτυο περιλαμβάνει ρητά θεατρικές σπουδές και εκπαιδευτικούς"),
+"CA25117":("related","Εικονικοί κόσμοι, δημιουργικές τέχνες και εκπαίδευση"),
+"CA25177":("related","GenAI στην εκπαίδευση γενικά · όχι ειδικά για θέατρο"),
+"CA24129":("related","Διατήρηση έργων media art και born-digital τέχνης"),
+"CA25156":("review","Συντήρηση σύγχρονης τέχνης · περιφερειακή συνάφεια"),
+"CA24125":("review","Νομικά πλαίσια πολιτιστικής κληρονομιάς · περιφερειακή συνάφεια"),
+"CA24119":("review","Προστασία πολιτιστικών αγαθών · περιφερειακή συνάφεια"),
+}
 PATTERN=re.compile(r"\b(CA\d{5})\s+(\d{2}/\d{2}/\d{4})\s*[-–—]\s*(\d{2}/\d{2}/\d{4})\s+(.+)",re.I)
 
 class Links(HTMLParser):
@@ -63,7 +73,9 @@ def parse_page(document,today):
         if not tags and code.upper()!="CA24137": continue
         if not tags: tags=["Θέατρο & τέχνες"]
         code=code.upper()
-        records[code]={"id":code,"title":title[:300],"url":BASE+"/actions/"+code+"/","start":a.isoformat(),"end":b.isoformat(),"themes":tags,"source":"COST Association"}
+        relevance,reason=AUDIT.get(code,("review","Αυτόματη επιλογή από τίτλο · ελέγξτε το αντικείμενο"))
+        if code in ("CA25117","CA25177"): tags.append("Ψηφιακή θεατρική εκπαίδευση · δυνητική εφαρμογή")
+        records[code]={"id":code,"title":title[:300],"url":BASE+"/actions/"+code+"/","start":a.isoformat(),"end":b.isoformat(),"themes":tags,"source":"COST Association","relevance":relevance,"reason":reason}
     return records,seen
 
 def get(url,limit=2_000_000):
