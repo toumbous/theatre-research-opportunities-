@@ -23,6 +23,14 @@ class NormaliseTests(unittest.TestCase):
     def test_invalid_identifier(self):
         self.row["metadata"]["identifier"]=["https://example.com"]
         self.assertIsNone(normalise(self.row,self.today))
+    def test_description_match(self):
+        self.row["metadata"]["title"]=["Innovative research methods"]
+        self.row["metadata"]["descriptionByte"]=["<p>New methods for cultural heritage</p>"]
+        self.assertEqual(normalise(self.row,self.today)["match_type"],"description")
+    def test_general_programme(self):
+        self.row["metadata"]["title"]=["Postdoctoral fellowships"]
+        self.row["metadata"]["identifier"]=["HORIZON-MSCA-TEST"]
+        self.assertEqual(normalise(self.row,self.today)["match_type"],"general")
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
