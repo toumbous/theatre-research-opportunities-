@@ -14,7 +14,7 @@
 <article><small>COST · Ερευνητικά δίκτυα</small><h3>Συμμετοχή σε υπάρχοντα COST Actions</h3><p>Αναζήτηση ενεργών δικτύων και ομάδων εργασίας. Η συμμετοχή υπόκειται στους όρους κάθε δράσης.</p><a href="https://www.cost.eu/cost-actions-event/browse-actions/?country=all&amp;limit=10&amp;sort=DESC&amp;sortby=cso_approval_date&amp;status=active" target="_blank" rel="noopener noreferrer">Ενεργές δράσεις ↗</a> · <a href="https://www.cost.eu/cost-actions/participate-in-an-ongoing-action/" target="_blank" rel="noopener noreferrer">Οδηγίες συμμετοχής ↗</a></article>
 <article><small>COST · Νέες ερευνητικές δράσεις</small><h3>Υποβολή πρότασης για COST Action</h3><p>Οδηγίες και επίσημες πληροφορίες για την ετήσια διαδικασία υποβολής.</p><a href="https://www.cost.eu/how-to-apply/" target="_blank" rel="noopener noreferrer">Πώς υποβάλλεται πρόταση ↗</a></article>
 <article><small>EURAXESS · Κινητικότητα</small><h3>Fellowships και ερευνητική φιλοξενία</h3><p>Αναζήτηση χρηματοδότησης, ερευνητικών θέσεων και ευκαιριών φιλοξενίας.</p><a href="https://euraxess.ec.europa.eu/jobs/search" target="_blank" rel="noopener noreferrer">Αναζήτηση ευκαιριών ↗</a></article>
-</div><h2>Πρόσθετες επίσημες πηγές</h2><p class="muted">Σύνδεσμοι για απευθείας αναζήτηση. Εναλλακτική απευθείας πρόσβαση, ανεξάρτητα από την επιτυχία της αυτόματης συλλογής.</p>
+</div><h2>Συναφή ενεργά ερευνητικά δίκτυα COST</h2><p class="muted">Ενδεικτική αυτόματη επιλογή από τις πρόσφατες σελίδες του επίσημου καταλόγου. Η ημερομηνία λήξης αφορά τη δράση, όχι την προθεσμία αίτησης. Η συμμετοχή στις ομάδες εργασίας υπόκειται σε έγκριση.</p><label>Αναζήτηση δικτύων<input id="network-search" type="search" placeholder="Τίτλος, κωδικός, θεματικό πεδίο"></label><p id="network-status" role="status">Φόρτωση δικτύων…</p><div id="network-cards" class="cards"></div><p><small>Πηγή: <a href="https://www.cost.eu/cost-actions-event/browse-actions/" target="_blank" rel="noopener noreferrer">COST Association</a> · Μη εμπορική χρήση.</small></p><h2>Πρόσθετες επίσημες πηγές</h2><p class="muted">Σύνδεσμοι για απευθείας αναζήτηση. Εναλλακτική απευθείας πρόσβαση, ανεξάρτητα από την επιτυχία της αυτόματης συλλογής.</p>
 <div class="sources"><a href="https://www.elidek.gr/" target="_blank" rel="noopener noreferrer">ΕΛΙΔΕΚ</a><a href="https://www.elke.uoa.gr/" target="_blank" rel="noopener noreferrer">ΕΛΚΕ ΕΚΠΑ</a><a href="https://iftr.org/category/cfp/" target="_blank" rel="noopener noreferrer">IFTR / Call for Papers</a><a href="https://eadh.org/news" target="_blank" rel="noopener noreferrer">EADH</a><a href="https://www.cost.eu/" target="_blank" rel="noopener noreferrer">COST</a><a href="https://euraxess.ec.europa.eu/jobs" target="_blank" rel="noopener noreferrer">EURAXESS</a><a href="https://culture.ec.europa.eu/funding/calls" target="_blank" rel="noopener noreferrer">Creative Europe</a></div>
 <footer><small>Η συλλογή είναι ενδεικτική, όχι εξαντλητική. Δεν αποτελεί επίσημη υπηρεσία του ΕΚΠΑ χωρίς θεσμική έγκριση.</small></footer></main>
 <script>
@@ -30,4 +30,19 @@ $('discovery-status').textContent=healthy.length+'/'+data.sources.length+' δι�
 if(data.updated_on<new Date(Date.now()-3*86400000).toISOString().slice(0,10)){$('discovery-status').textContent+=' · Η συλλογή είναι παρωχημένη.';return}
 for(const x of data.items){const url=new URL(x.url);if(url.protocol!=='https:'||!['iftr.org','www.iftr.org','eadh.org','www.eadh.org','elidek.gr','www.elidek.gr'].includes(url.hostname))continue;const card=el('article');card.append(el('small',x.source+' · '+x.published),el('h3',x.title),el('p','Κατάσταση και προθεσμία: μη επαληθευμένες'));const a=el('a','Αρχική ανακοίνωση ↗');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';card.append(a);$('discovery-cards').append(card)}
 }).catch(()=>{$('discovery-status').textContent='Δεν υπάρχει ακόμη διαθέσιμη αυτόματη συλλογή ανακοινώσεων.'});
+let networkData=null;
+function renderNetworks(){
+ if(!networkData)return;
+ const q=$('network-search').value.toLocaleLowerCase('el');
+ const items=networkData.items.filter(x=>x.start<=today()&&x.end>=today()&&[x.title,x.id,...x.themes].join(' ').toLocaleLowerCase('el').includes(q));
+ $('network-cards').replaceChildren();
+ $('network-status').textContent=items.length+' συναφή δίκτυα · '+networkData.pages+' σελίδες καταλόγου · '+networkData.updated_on+(networkData.status==='unavailable'?' · Η πηγή δεν είναι διαθέσιμη':networkData.status==='partial'?' · Μερική συλλογή':'')+' · Μη εξαντλητική κάλυψη';
+ if(networkData.updated_on<new Date(Date.now()-3*86400000).toISOString().slice(0,10)){$('network-status').textContent+=' · Η συλλογή είναι παρωχημένη.';return}
+ for(const x of items){const url=new URL(x.url);if(url.protocol!=='https:'||!['cost.eu','www.cost.eu'].includes(url.hostname)||!/^\/actions\/CA\d{5}\/?$/i.test(url.pathname))continue;
+ const card=el('article');card.append(el('small','COST · '+x.id),el('h3',x.title),el('p','Διάρκεια δράσης: '+x.start+' έως '+x.end));
+ const tags=el('div');for(const tag of x.themes)tags.append(el('span',tag,'tag'));card.append(tags);
+ const a=el('a','Επίσημη δράση και οδηγίες συμμετοχής ↗');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';card.append(a);$('network-cards').append(card)}
+}
+$('network-search').addEventListener('input',renderNetworks);
+fetch('./networks.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{networkData=data;renderNetworks()}).catch(()=>{$('network-status').textContent='Δεν υπάρχει ακόμη διαθέσιμη συλλογή. Χρησιμοποιήστε τον επίσημο κατάλογο COST.'});
 </script></html>
