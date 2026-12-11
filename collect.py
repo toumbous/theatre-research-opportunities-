@@ -440,6 +440,19 @@ def production_calls(today):
         if deadline<today.isoformat(): continue
         yield {"id":id,"title":title,"url":url,"deadline":deadline,"deadlines":[deadline],"programme":programme,"source":programme,"category":category,"themes":themes,"status":"editorial","match_type":"title","relevance":"related","reason":reason,"call_status":"open","opening_date":"","checked_on":"2026-12-12"}
 
+def external_funding(today):
+    entries=[
+        ("FRITZ-THYSSEN-PROJECTS-2027","Fritz Thyssen Foundation – Support of Research Projects","https://www.fritz-thyssen-stiftung.de/en/funding/types-of-support/support-of-projects/","2027-02-01","research",["Ιστορία βιβλίου & εκδόσεων","Ιστορία ιδεών & διανόησης","Νεότερη ευρωπαϊκή & ελληνική ιστορία","Σύγχρονη φιλοσοφία & αισθητική","Φιλοσοφία & θεωρία του θεάτρου","Αρχαίο δράμα & κλασική πρόσληψη","Συγκριτική θεατρική ιστορία & πολιτισμική μεταφορά","Ιστορία υποκριτικής & βιογραφίες ηθοποιών","Ιστορία θεατρικών θιάσων & ρεπερτορίου","Ιστορία & θεωρία του χορού","Μεταφρασεολογία & τεχνολογία μετάφρασης","Συγκριτική λογοτεχνία & σημειωτική","Υπολογιστική ανάλυση κειμένων & σωμάτων κειμένων","Θεατρική ιστορία & κριτική","Ψηφιακές λογοτεχνικές σπουδές","Ανθρωπιστικές επιστήμες"],"Ερευνητικά έργα περιορισμένης διάρκειας σε ιστορία, γλώσσα και πολιτισμό ή κοινωνικές επιστήμες. Απαιτείται ουσιαστική σύνδεση με το γερμανικό ερευνητικό σύστημα μέσω ερευνητών, ιδρυμάτων ή του αντικειμένου. Δεκτοί ερευνητές ξένων πανεπιστημίων υπό τους όρους του ιδρύματος. Προϋπολογισμός βάσει τεκμηριωμένων δαπανών προσωπικού, ταξιδιών και υλικών· όχι ενιαίο ποσό. Η ημερομηνία αφορά τον επόμενο κύκλο αιτήσεων."),
+        ("COLUMBIA-SNF-PHI-2027","Columbia – Stavros Niarchos Foundation Public Humanities Initiative: Projects in Greece","https://snfphi.columbia.edu/projects-in-greece/","2027-01-15","project",["Εφαρμοσμένο & κοινοτικό θέατρο","Θέατρο για παιδιά & νέους","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών","Ψηφιακή θεατρική εκπαίδευση","Νεοελληνικές σπουδές","Θεατρική ιστορία & κριτική","Πολιτισμός & κληρονομιά","Ψηφιακά αρχεία & τεκμηρίωση","Μουσειολογία & επιμέλεια εκθέσεων","VR/AR, WebXR & immersive πολιτισμός","Διαδραστικά μέσα & ψηφιακά παιχνίδια","Καλλιτεχνική έρευνα","Θέατρο & παραστατικές τέχνες"],"Χρηματοδότηση 8.000 USD για 14 μήνες από 1/3/2027 και δυνατότητα πρόσθετης ενίσχυσης δημόσιας παρουσίασης. Ατομικές και ομαδικές αιτήσεις για ιστορία, δημιουργικές τέχνες και εκπαίδευση στην Ελλάδα. Έμφαση σε δημόσιο αντίκτυπο και νεότερες γενιές. Πρόκειται για εφαρμοσμένη δημόσια ανθρωπιστική δράση, όχι αποκλειστικά ακαδημαϊκή έρευνα."),
+    ]
+    for id,title,url,deadline,kind,tags,reason in entries:
+        if deadline<today.isoformat(): continue
+        yield {"id":id,"title":title,"url":url,"deadline":deadline,"deadlines":[deadline],
+                "source":"Επίσημος φορέας χρηματοδότησης","programme":"Διεθνείς χρηματοδοτήσεις",
+                "category":"Χρηματοδότηση","themes":tags,"status":"editorial",
+                "relevance":"related","match_type":"curated_scope","reason":reason,
+                "funding_kind":kind,"call_status":"open","opening_date":"","checked_on":"2026-12-12"}
+
 def main():
     today=dt.datetime.now(ZoneInfo("Europe/Athens")).date()
     records={}; failures=[]; successful=0; truncated=[]
@@ -461,7 +474,7 @@ def main():
     # Dated editorial entry, expires automatically; not presented as a theatre-only call.
     if today <= dt.date(2027,3,9):
         records["KA220-HED-2027"]={"id":"KA220-HED-2027","title":"Erasmus+ 2027 – Συμπράξεις συνεργασίας στην ανώτατη εκπαίδευση (KA220-HED)","url":"https://erasmus-plus.ec.europa.eu/programme-guide/part-b/key-action-2/cooperation-partnerships","deadline":"2027-03-09","deadlines":["2027-03-09"],"source":"Ευρωπαϊκή Επιτροπή · Erasmus+","category":"Χρηματοδότηση","programme":"Erasmus+","themes":[EDU_TAG,"Εκπαίδευση & τέχνες","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών"],"status":"editorial","match_type":"general","relevance":"general","reason":"Οριζόντια εκπαιδευτική χρηματοδότηση· δυνατότητα πρότασης για ψηφιακή θεατρική παιδαγωγική με διεθνείς εταίρους. Όχι ειδική πρόσκληση θεάτρου. Προθεσμία 12:00 Βρυξελλών.","call_status":"open","opening_date":"","checked_on":"2026-12-12"}
-    for item in [*editorial_calls(today),*performance_calls(today),*classics_calls(today),*drama_education_calls(today),*visual_calls(today),*philosophy_calls(today),*history_calls(today),*text_research_calls(today),*technology_calls(today),*theatre_history_calls(today),*dance_calls(today),*production_calls(today)]:
+    for item in [*editorial_calls(today),*performance_calls(today),*classics_calls(today),*drama_education_calls(today),*visual_calls(today),*philosophy_calls(today),*history_calls(today),*text_research_calls(today),*technology_calls(today),*theatre_history_calls(today),*dance_calls(today),*production_calls(today),*external_funding(today)]:
         if item["id"] not in records: records[item["id"]]=item
     # Retain registry status/dates when available, enrich by exact topic code.
     existing={k.upper() for k in records}
