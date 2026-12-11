@@ -31,6 +31,16 @@ class NormaliseTests(unittest.TestCase):
         self.row["metadata"]["title"]=["Postdoctoral fellowships"]
         self.row["metadata"]["identifier"]=["HORIZON-MSCA-TEST"]
         self.assertEqual(normalise(self.row,self.today)["match_type"],"general")
+    def test_cluster2_without_keyword(self):
+        self.row["metadata"]["identifier"]=["HORIZON-CL2-2027-01-TEST"]
+        self.row["metadata"]["title"]=["Democratic participation"]
+        item=normalise(self.row,self.today)
+        self.assertEqual(item["programme"],"Horizon Europe")
+        self.assertIn("Cluster 2 · Πολιτισμός & κοινωνία",item["themes"])
+    def test_unrelated_horizon_still_excluded(self):
+        self.row["metadata"]["identifier"]=["HORIZON-CL5-2027-TEST"]
+        self.row["metadata"]["title"]=["Industrial battery technology"]
+        self.assertIsNone(normalise(self.row,self.today))
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
