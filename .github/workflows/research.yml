@@ -1,6 +1,13 @@
 name: Research opportunities
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '**.py'
+      - '**.html'
+      - '**.json'
+      - '.github/workflows/research.yml'
   schedule:
     - cron: '37 5 * * *'
 permissions:
