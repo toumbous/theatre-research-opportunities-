@@ -12,14 +12,21 @@ import html
 ROOT = Path(__file__).resolve().parent
 API = "https://api.tech.ec.europa.eu/search-api/prod/rest/search"
 PORTAL = "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/opportunities/topic-details/"
-THEMES = {
+SOCIAL_THEMES = {
+    "Θέατρο της διασποράς & μετανάστευση": r"\b(diaspora theatre|diaspora theater|migrant theatre|migration theatre|diaspora studies|migration history|historical memory of migration)\b",
+    "Εφαρμοσμένο & κοινοτικό θέατρο": r"\b(applied theatre|applied theater|community theatre|community theater|participatory theatre|social theatre|theatre for development)\b",
+    "Κοινωνιολογία του θεάτρου": r"\b(sociology of (theatre|theater|art)|theatre and society|theatre audiences|audience studies)\b",
+    "Καλλιτεχνική έρευνα": r"\b(arts-based research|artistic research|practice-based arts research)\b",
+    "Νεοελληνικές σπουδές": r"\b(modern greek studies|modern greek theatre|modern greek theater|hellenic studies|greek diaspora)\b",
+}
+THEMES = {**SOCIAL_THEMES,
     "Θέατρο & παραστατικές τέχνες": r"\b(theatre|theater|performing arts|dramaturgy|scenography|dance|performance studies)\b",
     "Πολιτισμός & κληρονομιά": r"\b(cultural heritage|cultural and creative|creative industries|cultural diversity|culture|museums?|archives?)\b",
     "Ανθρωπιστικές επιστήμες": r"\b(humanities|arts and humanities|social sciences|historical research|philosophy)\b",
     "Ψηφιακές ανθρωπιστικές επιστήμες": r"\b(digital humanities|digital heritage|digital cultural|virtual museums?|immersive cultural|digitisation|digitization)\b",
     "Εκπαίδευση & τέχνες": r"\b(arts education|cultural education|creative education|theatre education|theater education)\b",
 }
-QUERIES = ["theatre", "performing arts", "cultural heritage", "cultural and creative", "humanities", "digital heritage", "arts education", "creative europe", "culture", "digital humanities", "Marie Sklodowska Curie", "HORIZON-CL2", "HORIZON-ERC", "ERC", "HORIZON-MSCA", "HORIZON-INFRA", "HORIZON-WIDERA", "HORIZON-CL4 virtual worlds", "HORIZON-CL2-2027-01-HERITAGE", "HORIZON-CL2-2027-02-HERITAGE", "performing arts cultural and creative industries", "theatre education digital", "drama pedagogy", "digital pedagogy arts education", "immersive learning", "ERASMUS-EDU digital education"]
+QUERIES = ["theatre", "performing arts", "cultural heritage", "cultural and creative", "humanities", "digital heritage", "arts education", "creative europe", "culture", "digital humanities", "Marie Sklodowska Curie", "HORIZON-CL2", "HORIZON-ERC", "ERC", "HORIZON-MSCA", "HORIZON-INFRA", "HORIZON-WIDERA", "HORIZON-CL4 virtual worlds", "HORIZON-CL2-2027-01-HERITAGE", "HORIZON-CL2-2027-02-HERITAGE", "performing arts cultural and creative industries", "theatre education digital", "drama pedagogy", "digital pedagogy arts education", "immersive learning", "ERASMUS-EDU digital education", "applied theatre", "community theatre", "diaspora theatre", "arts-based research", "modern Greek studies", "theatre sociology", "CERV-2026-CITIZENS-REM-HISTMIGRATION", "ERASMUS-JMO-HEI-TCH-RSCH-MODULE"]
 STRONG = r"\b(theatre|theater|performing arts|dramaturgy|scenography|digital humanities|cultural heritage|cultural and creative|creative industries|digital heritage|arts education|cultural education|cultural participation|creative europe|museums?|heritage institutions)\b"
 def values(m, key):
     v = m.get(key, [])
@@ -31,6 +38,7 @@ def programme_of(identifier):
     if key.startswith(("HORIZON-", "ERC-")): return "Horizon Europe"
     if key.startswith("CREA-"): return "Creative Europe"
     if key.startswith("ERASMUS-"): return "Erasmus+"
+    if key.startswith("CERV-"): return "CERV"
     return "Λοιπά ευρωπαϊκά προγράμματα"
 
 DIRECT = r"\b(theatre|theater|theatrical|performing arts|dramaturg\w*|scenograph\w*|stage performance|dramatic literature|drama education|playwright\w*|dance)\b"
@@ -45,6 +53,10 @@ def education_match(text):
     return bool(re.search(PEDAGOGY,text,re.I) and re.search(DIGITAL,text,re.I) and re.search(ART,text,re.I))
 
 def classify(key,title,description):
+    if key=="CERV-2026-CITIZENS-REM-HISTMIGRATION":
+        return "related","Ιστορική μνήμη και μετανάστευση · δυνατότητα κοινοτικού θεάτρου ως μεθόδου, όχι υποχρεωτικό αντικείμενο"
+    if key=="ERASMUS-JMO-2027-HEI-TCH-RSCH-MODULE":
+        return "general","Διδασκαλία και έρευνα για την ΕΕ · το θέατρο μπορεί να χρησιμοποιηθεί ως παιδαγωγική μέθοδος μόνο με σαφή σύνδεση με ευρωπαϊκές σπουδές"
     # Audited noise: generic technical infrastructure, unrelated sectors, 
     # and programmes with only incidental cultural words in their descriptions.
     if key.startswith(("HORIZON-NATURE-","HORIZON-BRIDGING-","HORIZON-NEB-","ERASMUS-JMO-")): return None
@@ -59,6 +71,7 @@ def classify(key,title,description):
     if key.startswith(("CREA-MEDIA-","CREA-CROSS-")):
         if not re.search(r"\b(immersive content|creative innovation lab|virtual worlds)\b",title,re.I): return None
         return "related","Εφαρμοσμένη δημιουργική τεχνολογία · απαιτείται επιλέξιμος εταίρος"
+    if any(re.search(p,title,re.I) for p in SOCIAL_THEMES.values()): return "related","Συνάφεια με κοινωνικές ή νεοελληνικές σπουδές και τέχνες"
     if re.search(DIRECT,title,re.I): return "direct","Ρητή αναφορά σε θέατρο ή παραστατικές τέχνες στον τίτλο"
     if re.search(RELATED,title,re.I): return "related","Συναφές πολιτιστικό ή δημιουργικό αντικείμενο στον τίτλο"
     if key.startswith(("HORIZON-ERC-","ERC-","HORIZON-MSCA-","HORIZON-WIDERA-")) and re.search(GENERAL,title,re.I):
@@ -96,6 +109,9 @@ def normalise(row, today):
     if not tags:
         tags = [label for label, pattern in THEMES.items() if re.search(pattern, description, re.I)] if relevance == "review" else []
     if not tags: tags = ["Οριζόντιες ερευνητικές ευκαιρίες" if relevance == "general" else "Πολιτισμός & κληρονομιά"]
+    if key=="CERV-2026-CITIZENS-REM-HISTMIGRATION": tags.extend(["Θέατρο της διασποράς & μετανάστευση","Εφαρμοσμένο & κοινοτικό θέατρο"])
+    if key=="ERASMUS-JMO-2027-HEI-TCH-RSCH-MODULE": tags.extend(["Εφαρμοσμένο & κοινοτικό θέατρο","Εκπαίδευση & τέχνες"])
+    tags=list(dict.fromkeys(tags))
     if education_match(title) or (education_match(description) and relevance=="review"): tags.append(EDU_TAG)
     if key.startswith("HORIZON-CL2-"): tags.append("Cluster 2 · Πολιτισμός & κοινωνία")
     opening = ""
@@ -125,6 +141,17 @@ def search(term, page):
     if not isinstance(obj.get("results"),list): raise ValueError("Unexpected API response schema")
     return obj["results"], obj.get("totalResults")
 
+def editorial_calls(today):
+    entries=[
+        ("ERASMUS-JMO-2027-HEI-TCH-RSCH-MODULE","Jean Monnet Modules 2027","https://erasmus-plus.ec.europa.eu/programme-guide/part-b/jean-monnet-actions/higher-education-projects","2027-02-03","Erasmus+","general",["Εφαρμοσμένο & κοινοτικό θέατρο","Εκπαίδευση & τέχνες"],"Αιτείται το ΑΕΙ. Τουλάχιστον 40 ώρες ετησίως σε ευρωπαϊκές σπουδές. Το θέατρο είναι δυνητική μέθοδος, όχι αυτοτελές αντικείμενο. Λήξη 17:00 Βρυξελλών.",""),
+        ("CERV-2026-CITIZENS-REM-HISTMIGRATION","European Remembrance – Migration and multicultural European societies",PORTAL+"CERV-2026-CITIZENS-REM-HISTMIGRATION","2027-02-24","CERV","related",["Θέατρο της διασποράς & μετανάστευση","Εφαρμοσμένο & κοινοτικό θέατρο"],"Ιστορική μνήμη, μετανάστευση και πολυπολιτισμικότητα. Δυνητική χρήση κοινοτικού θεάτρου· ελέγξτε τους όρους δικαιούχων.","2026-10-21"),
+        ("PRINCETON-SEEGER-2027","Stanley J. Seeger Visiting Research Fellowship","https://hellenic.princeton.edu/opportunities/stanley-j-seeger-visiting-research-fellowships","2027-01-05","Διεθνείς υποτροφίες","related",["Νεοελληνικές σπουδές","Θέατρο της διασποράς & μετανάστευση"],"Ερευνητική φιλοξενία για ανθρωπιστικές και κοινωνικές επιστήμες, κατάλληλη για έρευνα ελληνικού θεάτρου. Λήξη 23:59 EST, 5 Ιανουαρίου.",""),
+        ("HARVARD-BSA-MGS-2027","CHS–BSA Fellowship in Modern Greek Studies","https://greece.chs.harvard.edu/research-fellowships/modern-greek-studies","2027-01-31","Διεθνείς υποτροφίες","related",["Νεοελληνικές σπουδές","Θέατρο της διασποράς & μετανάστευση","Κοινωνιολογία του θεάτρου"],"12.000 USD. Για ερευνητές πρώιμου ή μεσαίου σταδίου με διδακτορικό πριν από 27/11/2026· απαιτείται διαμονή στην Ελλάδα 2,5–3 μήνες. Λήξη 23:59 ώρα Ελλάδας.","2026-11-27"),
+    ]
+    for id,title,url,deadline,programme,relevance,themes,reason,opening in entries:
+        if deadline<today.isoformat(): continue
+        yield {"id":id,"title":title,"url":url,"deadline":deadline,"deadlines":[deadline],"programme":programme,"source":programme,"category":"Υποτροφία" if programme=="Διεθνείς υποτροφίες" else "Χρηματοδότηση","themes":themes,"status":"editorial","match_type":"general" if relevance=="general" else "title","relevance":relevance,"reason":reason,"call_status":"forthcoming" if opening and opening>today.isoformat() else "open","opening_date":opening,"checked_on":"2026-12-12"}
+
 def main():
     today=dt.datetime.now(ZoneInfo("Europe/Athens")).date()
     records={}; failures=[]; successful=0; truncated=[]
@@ -146,6 +173,8 @@ def main():
     # Dated editorial entry, expires automatically; not presented as a theatre-only call.
     if today <= dt.date(2027,3,9):
         records["KA220-HED-2027"]={"id":"KA220-HED-2027","title":"Erasmus+ 2027 – Συμπράξεις συνεργασίας στην ανώτατη εκπαίδευση (KA220-HED)","url":"https://erasmus-plus.ec.europa.eu/programme-guide/part-b/key-action-2/cooperation-partnerships","deadline":"2027-03-09","deadlines":["2027-03-09"],"source":"Ευρωπαϊκή Επιτροπή · Erasmus+","category":"Χρηματοδότηση","programme":"Erasmus+","themes":[EDU_TAG,"Εκπαίδευση & τέχνες"],"status":"editorial","match_type":"general","relevance":"general","reason":"Οριζόντια εκπαιδευτική χρηματοδότηση· δυνατότητα πρότασης για ψηφιακή θεατρική παιδαγωγική με διεθνείς εταίρους. Όχι ειδική πρόσκληση θεάτρου. Προθεσμία 12:00 Βρυξελλών.","call_status":"open","opening_date":"","checked_on":"2026-12-12"}
+    for item in editorial_calls(today):
+        if item["id"] not in records: records[item["id"]]=item
     output={"updated_on":today.isoformat(),"partial":bool(failures or truncated),"failed_queries":failures,"capped_queries":truncated,"items":sorted(records.values(),key=lambda x:(x["deadline"],x["title"]))}
     (ROOT/"opportunities.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"{len(records)} candidate grants; successful queries: {successful}/{len(QUERIES)}")
