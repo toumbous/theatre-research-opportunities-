@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -79,6 +79,21 @@ class NormaliseTests(unittest.TestCase):
         self.assertEqual(len(entries),4)
         self.assertNotIn("PRINCETON-SEEGER-2027",{x["id"] for x in editorial_calls(dt.date(2027,1,6))})
         self.assertEqual(list(editorial_calls(dt.date(2027,2,25))),[])
+    def test_performance_themes(self):
+        for title,tag in [("Stanislavski and actor training","Υποκριτική & σκηνοθεσία"),("Ancient drama in contemporary performance","Performance Studies & αρχαίο δράμα"),("Practice-as-research in performing arts","Καλλιτεχνική πρακτική ως έρευνα"),("Theatre and social inclusion","Θέατρο & κοινωνική συμπερίληψη")]:
+            self.row["metadata"]["title"]=[title]
+            self.assertIn(tag,normalise(self.row,self.today)["themes"])
+        self.assertIsNone(classify("HORIZON-TEST-02","Mental health and clinical rehabilitation",""))
+    def test_performance_calls_expire(self):
+        calls={x["id"]:x for x in performance_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),5)
+        self.assertEqual(calls["ATR-CFP-2027"]["category"],"Call for Papers")
+        self.assertEqual(len(calls["CME-MOBILITY-2026-27"]["deadlines"]),4)
+        later={x["id"]:x for x in performance_calls(dt.date(2027,2,1))}
+        self.assertNotIn("IRIS-2027",later)
+        self.assertEqual(later["CME-MOBILITY-2026-27"]["deadline"],"2027-02-28")
+        self.assertEqual(later["ATR-CFP-2027"]["deadline"],"2027-04-26")
+        self.assertEqual(list(performance_calls(dt.date(2027,5,1))),[])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
