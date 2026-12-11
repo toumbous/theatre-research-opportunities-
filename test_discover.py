@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from discover import parse, relevant, title_deadline, dedup_key, article_deadline
+from discover import parse, relevant, title_deadline, dedup_key, article_deadline, catalogue_candidates, national_scope, NATIONAL_CATALOGUES
 
 class FeedTests(unittest.TestCase):
     def test_only_recent_relevant_local_entries(self):
@@ -15,6 +15,21 @@ class FeedTests(unittest.TestCase):
         self.assertEqual(result[0]["status"],"unverified")
         self.assertNotIn("deadline",result[0])
         self.assertEqual(result[0]["deadline_hint"],"2027-01-20")
+    def test_national_catalogue_is_not_active_call(self):
+        base="https://kallipos.gr/invitations/"
+        raw='<a href="/new.pdf">Νέα πρόσκληση συγγραφής 2027</a><a href="/results">Αποτελέσματα πρόσκλησης 2026</a><a href="https://evil.example/call">Πρόσκληση συγγραφής 2027</a>'.encode()
+        found=catalogue_candidates(raw,"Κάλλιπος",base,"individual")
+        self.assertEqual(len(found),1)
+        self.assertEqual(found[0]["status"],"catalogue_review")
+        self.assertNotIn("deadline_hint",found[0])
+        self.assertEqual(found[0]["kind"],"publication_support")
+    def test_national_catalogue_targeting(self):
+        self.assertEqual(len(NATIONAL_CATALOGUES),6)
+        self.assertIsNone(national_scope("Υποτροφίες για προπτυχιακούς φοιτητές","ΥΠΑΙΘΑ · Υποτροφίες"))
+        self.assertEqual(national_scope("Υποτροφίες για ερευνητές","ΥΠΑΙΘΑ · Υποτροφίες"),"fellowship")
+        self.assertEqual(national_scope("Σχεδιασμός επιμορφωτικού προγράμματος","ΥΠΑΙΘΑ · ΤΠΑ"),"review")
+        self.assertIsNone(national_scope("Διαγωνισμός προμήθειας ψηφιακού υλικού","ΙΕΠ"))
+        self.assertIsNone(national_scope("Αποτελέσματα πρόσκλησης εκπαιδευτικού υλικού","ΙΕΠ"))
     def test_reject_non_feed(self):
         with self.assertRaises(ValueError):
             parse(b"<html/>","IFTR",{"iftr.org"},dt.date(2026,12,11))
