@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich, external_funding
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich, external_funding, remaining_calls, extend_scope, REMAINING_THEMES
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -226,6 +226,22 @@ class NormaliseTests(unittest.TestCase):
         self.assertEqual(calls["FRITZ-THYSSEN-PROJECTS-2027"]["funding_kind"],"research")
         self.assertEqual(funding_enrich(calls["COLUMBIA-SNF-PHI-2027"])["funding_kind"],"project")
         self.assertEqual(list(external_funding(dt.date(2027,2,2))),[])
+    def test_remaining_themes(self):
+        for title,tag in [["Renaissance theatre","Μεσαιωνικό & αναγεννησιακό θέατρο"],["Shakespeare studies","Σαιξπηρικές σπουδές & διασκευές"],["Gender and theatre","Φύλο, ετερότητα & αναπαράσταση στο θέατρο"],["European dramaturgy","Παγκόσμια & ευρωπαϊκή δραματολογία"],["Documentary theatre","Θέατρο-ντοκουμέντο & μαρτυρία"],["Theatre and cinema","Θέατρο, κινηματογράφος & διαμεσικότητα"],["Digital scenography","Σκηνογραφία νέων μέσων & site-specific performance"],["Cultural management","Στρατηγική διοίκηση & καινοτομία πολιτισμού"],["Ancient Greek philosophy","Αρχαία φιλοσοφία & ψυχολογία του δράματος"],["Modern Greek literature","Νεοελληνική λογοτεχνία & διδακτική"],["Theatrical revue","Επιθεώρηση, κωμωδία & δημοφιλή θεάματα"],["Mediterranean studies","Μεσογειακές σπουδές & πολιτισμικές ανταλλαγές"]]:
+            self.row["metadata"]["title"]=[title]
+            self.assertIn(tag,normalise(self.row,self.today)["themes"])
+        self.assertIsNone(classify("HORIZON-TEST-02","Industrial management systems",""))
+
+    def test_remaining_calls_and_scope(self):
+        calls={x["id"]:x for x in remaining_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),7)
+        self.assertEqual(calls["MSA-FACULTY-2027"]["funding_kind"],"research")
+        self.assertEqual(calls["BSA-SMALL-2027"]["funding_kind"],"project")
+        self.assertEqual(list(remaining_calls(dt.date(2027,4,1))),[])
+        grants=[extend_scope(x) for x in reviewed_funding(dt.date(2026,12,12))]
+        for tag in REMAINING_THEMES:
+            self.assertTrue(any(x.get("funding_kind")=="research" and tag in x["themes"] for x in grants),tag)
+
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
