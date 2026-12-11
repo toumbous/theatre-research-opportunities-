@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -94,6 +94,17 @@ class NormaliseTests(unittest.TestCase):
         self.assertEqual(later["CME-MOBILITY-2026-27"]["deadline"],"2027-02-28")
         self.assertEqual(later["ATR-CFP-2027"]["deadline"],"2027-04-26")
         self.assertEqual(list(performance_calls(dt.date(2027,5,1))),[])
+    def test_classical_research_themes(self):
+        for title,tag in [("Aristophanes and classical reception","Αρχαίο δράμα & κλασική πρόσληψη"),("Theatre translation and dramaturgy","Θεατρική μετάφραση & δραματουργία"),("Theatre history and criticism","Θεατρική ιστορία & κριτική"),("Digital archives for theatre","Ψηφιακά αρχεία & τεκμηρίωση")]:
+            self.row["metadata"]["title"]=[title]
+            self.assertIn(tag,normalise(self.row,self.today)["themes"])
+    def test_classics_calls_expire(self):
+        calls={x["id"]:x for x in classics_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),3)
+        self.assertEqual(calls["GREEKDRAMAFEST-2027"]["category"],"Καλλιτεχνική παραγωγή")
+        self.assertEqual(calls["CLASSICS-DISCARD-CFP-2027"]["category"],"Call for Papers")
+        self.assertNotIn("DARIAH-TRAINING-2027",{x["id"] for x in classics_calls(dt.date(2027,1,12))})
+        self.assertEqual(list(classics_calls(dt.date(2027,1,17))),[])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
