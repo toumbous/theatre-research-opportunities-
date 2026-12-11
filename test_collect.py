@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -198,6 +198,17 @@ class NormaliseTests(unittest.TestCase):
         self.assertEqual(later["BALLET-RUSSES-2027"]["call_status"],"open")
         self.assertNotIn("SMI-ICTMD-DANCE-2027",later)
         self.assertEqual(list(dance_calls(dt.date(2027,5,18))),[])
+    def test_production_themes(self):
+        for title,tag in [("History of theatre directing","Ιστορία σκηνοθεσίας & σκηνική πράξη"),("Theatrical production","Θεατρική παραγωγή & οικονομία παραστατικών τεχνών"),("Cultural policy","Πολιτιστική πολιτική & θεατρικοί θεσμοί")]:
+            self.row["metadata"]["title"]=[title]
+            self.assertIn(tag,normalise(self.row,self.today)["themes"])
+        self.assertIsNone(classify("HORIZON-TEST-02","Industrial production management",""))
+    def test_production_call_dates(self):
+        calls={x["id"]:x for x in production_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),3)
+        self.assertEqual(calls["JAMU-COMMUNITY-2027"]["category"],"Καλλιτεχνική κινητικότητα")
+        self.assertNotIn("HM-ATHENS-ARTS-2027",{x["id"] for x in production_calls(dt.date(2026,12,16))})
+        self.assertEqual(list(production_calls(dt.date(2027,1,18))),[])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
