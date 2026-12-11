@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich, external_funding, remaining_calls, extend_scope, REMAINING_THEMES, collect_queries
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich, external_funding, remaining_calls, extend_scope, REMAINING_THEMES, collect_queries, MAX_QUERY_WORKERS
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -261,6 +261,41 @@ class NormaliseTests(unittest.TestCase):
         self.assertTrue(records["HORIZON-TEST-SAME"]["title"].endswith("last"))
         self.assertEqual(calls.count(("first",1)),1)
         self.assertEqual({page for term,page in calls if term=="capped"},{1,2,3})
+    def test_six_queries_run_concurrently(self):
+        import copy
+        import threading
+        self.assertEqual(MAX_QUERY_WORKERS, 6)
+        barrier=threading.Barrier(MAX_QUERY_WORKERS, timeout=5)
+        def fake_search(term,page):
+            barrier.wait()
+            row=copy.deepcopy(self.row)
+            row["metadata"]["identifier"]=["HORIZON-TEST-"+term]
+            return [row],1
+        terms=[str(i) for i in range(6)]
+        records,failures,successful,capped=collect_queries(terms,self.today,fake_search)
+        self.assertEqual(successful,6)
+        self.assertEqual(len(records),6)
+        self.assertFalse(failures)
+        self.assertFalse(capped)
+
+    def test_shared_rate_limit_wait_releases_lock(self):
+        import collect
+        from unittest.mock import patch
+        # A concurrent 429 extends the deadline while a worker is waiting.
+        ticks=iter([10.0,12.0,15.0])
+        sleeps=[]
+        def fake_sleep(delay):
+            self.assertTrue(collect._request_lock.acquire(blocking=False))
+            try:
+                sleeps.append(delay)
+                collect._next_request=15.0
+            finally:
+                collect._request_lock.release()
+        with patch.object(collect,"_next_request",12.0), patch.object(collect,"_rate_stop",False), patch.object(collect.time,"monotonic",side_effect=lambda:next(ticks)), patch.object(collect.time,"sleep",side_effect=fake_sleep):
+            collect.wait_for_request()
+            self.assertEqual(sleeps,[2.0,3.0])
+            self.assertEqual(collect._next_request,15.0+collect.REQUEST_INTERVAL)
+
     def test_parallel_collection_reports_page_cap(self):
         def fake_search(term,page):
             return [self.row]*50,200
