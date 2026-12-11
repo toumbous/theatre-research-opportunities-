@@ -1,5 +1,6 @@
 """Optional public syndication feeds; never scrape article pages."""
 import datetime as dt
+from zoneinfo import ZoneInfo
 import email.utils
 import html
 import json
@@ -69,11 +70,21 @@ def relevant(title,name):
     return bool(re.search(CALL,title))
 
 def title_deadline(title):
-    plain=fold(title)
-    match=re.search(r"(?:εως(?: και)?|μεχρι(?: και)?)\s+(?:τις\s+)?(\d{1,2})[./-](\d{1,2})[./-](20\d{2})\b",plain)
-    if not match: return None
-    try: return dt.date(int(match[3]),int(match[2]),int(match[1]))
-    except ValueError: return None
+    plain=fold(html.unescape(re.sub(r"<[^>]*>"," ",title))).replace("\u00a0"," ")
+    prefix=r"(?:εωσ(?: και)?|μεχρι(?: και)?|προθεσμια(?: υποβολησ(?: αιτησεων| προτασεων)?)?|καταληκτικη ημερομηνια|deadline(?: for (?:applications|submissions))?|closing date|apply by)\s*[:–-]?\s*(?:τισ\s+|την\s+|τη\s+)?"
+    dates=set()
+    for m in re.finditer(prefix+r"(\d{1,2})\s*[./-]\s*(\d{1,2})\s*[./-]\s*(20\d{2}|\d{2})\b",plain):
+        day,month,year=map(int,m.groups())
+        if year<100: year+=2000
+        try: dates.add(dt.date(year,month,day))
+        except ValueError: pass
+    months={"ιανουαριου":1,"φεβρουαριου":2,"μαρτιου":3,"απριλιου":4,"μαιου":5,"ιουνιου":6,"ιουλιου":7,"αυγουστου":8,"σεπτεμβριου":9,"οκτωβριου":10,"νοεμβριου":11,"δεκεμβριου":12,"january":1,"february":2,"march":3,"april":4,"may":5,"june":6,"july":7,"august":8,"september":9,"october":10,"november":11,"december":12}
+    names="|".join(months)
+    for m in re.finditer(prefix+r"(\d{1,2})\s+("+names+r")\s+(20\d{2})\b",plain):
+        try: dates.add(dt.date(int(m[3]),months[m[2]],int(m[1])))
+        except ValueError: pass
+    # Multiple conflicting dates are ambiguous, not a licence to assume the latest.
+    return next(iter(dates)) if len(dates)==1 else None
 
 def dedup_key(title):
     plain=re.sub(r"[^\w]+"," ",fold(title)).strip()
@@ -98,14 +109,14 @@ def parse(data,name,hosts,today):
         published=date_of(child("pubDate","published","date"))
         if not published or not today-dt.timedelta(days=45)<=published<=today: continue
         if not title or not url or not relevant(title,name): continue
-        deadline=title_deadline(title)
-        if deadline and deadline<today: continue
+        deadline=title_deadline(title+" "+child("description","summary","content"))
+        if deadline is None or deadline<today: continue
         # A news publication date is NOT an application deadline.
-        records[url]={"title":title[:300],"url":url,"source":name,"published":published.isoformat(),"status":"unverified"}
+        records[url]={"title":title[:300],"url":url,"source":name,"published":published.isoformat(),"status":"unverified","deadline_hint":deadline.isoformat()}
     return sorted(records.values(),key=lambda x:x["published"],reverse=True)[:30]
 
 def main():
-    today=dt.datetime.now(dt.timezone.utc).date()
+    today=dt.datetime.now(ZoneInfo("Europe/Athens")).date()
     report=[]; items=[]
     for name,url,hosts in SOURCES:
         try:
