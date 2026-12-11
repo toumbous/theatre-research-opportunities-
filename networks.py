@@ -59,7 +59,9 @@ def parse_page(document,today):
         seen+=1
         if not a<=today<=b: continue
         tags=[k for k,p in KEYWORDS.items() if re.search(p,title,re.I)]
-        if not tags: continue
+        if re.search(r"(?i)neuro\w*rehab|radiocarbon|ARCHETime|rehabilitation|clinical|medical|biomedical|oncology",title): continue
+        if not tags and code.upper()!="CA24137": continue
+        if not tags: tags=["Θέατρο & τέχνες"]
         code=code.upper()
         records[code]={"id":code,"title":title[:300],"url":BASE+"/actions/"+code+"/","start":a.isoformat(),"end":b.isoformat(),"themes":tags,"source":"COST Association"}
     return records,seen
