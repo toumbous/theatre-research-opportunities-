@@ -9,3 +9,6 @@ Independent pilot in a dedicated public repository. No paid services, private cr
 
 ## Version 0.2
 EU relevance now includes descriptions and selected horizontal programmes. RSS endpoints for IFTR, EADH and ELIDEK are experimental: the collector respects robots.txt, fetches only feeds, and reports unavailable endpoints. Confirm publisher terms before institutional use. Recent call titles and links are shown separately, never asserted open. Other sources remain direct links. No paid services. Run `python -m unittest -v` and `python discover.py` locally or use Actions.
+
+## Additional discovery sources
+Experimental syndication feeds now include the culture ministry portal, GSRI, IKY, Interreg Greece, Athens Epidaurus Festival and contemporary culture ministry. Their availability and publisher terms need confirmation. Direct official directory links cover Fulbright, Erasmus staff mobility, iMOTION, Leventis educational grants, NEON and the other programmes; directory links do not imply active calls. COST uses bounded catalogue discovery, not an exhaustive membership or application database.
