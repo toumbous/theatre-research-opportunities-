@@ -1,4 +1,4 @@
-"""Collect open EU grant topics. Run from this directory. Python standard library only."""
+"""Collect open and forthcoming EU grant topics. Run from this directory. Python standard library only."""
 import datetime as dt
 import json
 import re
@@ -19,7 +19,7 @@ THEMES = {
     "Ψηφιακές ανθρωπιστικές επιστήμες": r"\b(digital humanities|digital heritage|digital cultural|virtual museums?|immersive cultural|digitisation|digitization)\b",
     "Εκπαίδευση & τέχνες": r"\b(arts education|cultural education|creative education|theatre education|theater education)\b",
 }
-QUERIES = ["theatre", "performing arts", "cultural heritage", "cultural and creative", "humanities", "digital heritage", "arts education", "creative europe", "culture", "digital humanities", "Marie Sklodowska Curie", "HORIZON-CL2", "HORIZON-ERC", "ERC", "HORIZON-MSCA", "HORIZON-INFRA", "HORIZON-WIDERA", "HORIZON-CL4 virtual worlds"]
+QUERIES = ["theatre", "performing arts", "cultural heritage", "cultural and creative", "humanities", "digital heritage", "arts education", "creative europe", "culture", "digital humanities", "Marie Sklodowska Curie", "HORIZON-CL2", "HORIZON-ERC", "ERC", "HORIZON-MSCA", "HORIZON-INFRA", "HORIZON-WIDERA", "HORIZON-CL4 virtual worlds", "HORIZON-CL2-2027-01-HERITAGE", "HORIZON-CL2-2027-02-HERITAGE", "performing arts cultural and creative industries"]
 STRONG = r"\b(theatre|theater|performing arts|dramaturgy|scenography|digital humanities|cultural heritage|cultural and creative|creative industries|digital heritage|arts education|cultural education|cultural participation|creative europe|museums?|heritage institutions)\b"
 def values(m, key):
     v = m.get(key, [])
@@ -32,10 +32,36 @@ def programme_of(identifier):
     if key.startswith("CREA-"): return "Creative Europe"
     return "Λοιπά ευρωπαϊκά προγράμματα"
 
+DIRECT = r"\b(theatre|theater|theatrical|performing arts|dramaturg\w*|scenograph\w*|stage performance|dramatic literature|drama education|playwright\w*|dance)\b"
+RELATED = r"\b(cultural heritage|cultural and creative|creative (industries|economy|sectors)|cultural (industries|participation|education|diversity|expression)|digital humanities|digital heritage|arts education|artistic research|arts-based research|literary works|virtual worlds|museums?|heritage institutions|cultural memory|social history of art)\b"
+EXCLUDE = r"\b(journalism|media freedom|news media|film distribution|film sales|cinema networks|physical chemistry|battery|neurorehabilitation|neurorehab|radiocarbon|climate preparedness|china.s science and technology)\b"
+GENERAL = r"\b(ERC (starting|consolidator|advanced|synergy|proof of concept)|postdoctoral fellowships|doctoral networks|cofund|choose europe for science|staff exchanges|widening participation|twinning|teaming)\b"
+def classify(key,title,description):
+    if re.search(EXCLUDE,title,re.I): return None
+    if key.startswith(("CREA-MEDIA-","CREA-CROSS-")):
+        if not re.search(r"\b(immersive content|creative innovation lab|virtual worlds)\b",title,re.I): return None
+        return "related","Εφαρμοσμένη δημιουργική τεχνολογία · απαιτείται επιλέξιμος εταίρος"
+    if re.search(DIRECT,title,re.I): return "direct","Ρητή αναφορά σε θέατρο ή παραστατικές τέχνες στον τίτλο"
+    if re.search(RELATED,title,re.I): return "related","Συναφές πολιτιστικό ή δημιουργικό αντικείμενο στον τίτλο"
+    if key.startswith(("HORIZON-ERC-","ERC-","HORIZON-MSCA-","HORIZON-WIDERA-")) and re.search(GENERAL,title,re.I):
+        return "general","Οριζόντιο πρόγραμμα · όχι ειδικά για θέατρο"
+    if key.startswith("HORIZON-CL2-") and "-HERITAGE-" in key:
+        return "related","Θεματική πολιτιστικής κληρονομιάς και δημιουργικότητας του Cluster 2"
+    # Isolated words in long descriptions are insufficient. Retain explicit
+    # arts/theatre or cultural-sector evidence only as a review candidate.
+    match = re.search(DIRECT,description,re.I) or re.search(RELATED,description,re.I)
+    if match:
+        context = description[max(0,match.start()-100):match.end()+100]
+        if re.search(r"\b(healthcare|clinical|medical|neuro\w*|patients?|surgery|chemical|bacteria|agriculture)\b",title,re.I): return None
+        return "review","Πιθανή συνάφεια από περιγραφή: "+ " ".join(context.split())[:220]
+    return None
+
 def normalise(row, today):
     m = row.get("metadata", {})
     if not isinstance(m, dict): return None
-    if "31094502" not in [str(v) for v in values(m, "status")]: return None
+    statuses = {str(v) for v in values(m, "status")}
+    if not statuses.intersection({"31094501", "31094502"}): return None
+    call_status = "open" if "31094502" in statuses else "forthcoming"
     if "1" not in [str(v) for v in values(m, "type")]: return None
     title = first(m, "title")
     identifier = first(m, "identifier") or first(m, "topicAbbreviation")
@@ -45,29 +71,31 @@ def normalise(row, today):
     tags = [label for label, pattern in THEMES.items() if re.search(pattern, title, re.I)]
     description = " ".join(first(m, k) for k in ("descriptionByte", "description", "summary", "keywords"))
     description = html.unescape(re.sub(r"<[^>]*>", " ", description))
-    evidence = re.search(STRONG, description, re.I)
-    if not tags and not evidence:
-        if not (key.startswith(("HORIZON-CL2-", "HORIZON-ERC-", "ERC-", "HORIZON-MSCA-", "HORIZON-WIDERA-")) or re.search(r"\b(CREA-|MSCA|Marie Sklodowska|Marie Skłodowska|European Research Council)"," ".join([identifier,title]),re.I)):
-            return None
-        tags = ["Cluster 2 · Πολιτισμός & κοινωνία"] if key.startswith("HORIZON-CL2-") else ["Οριζόντιες ερευνητικές ευκαιρίες"]
-        match_type = "general"
-    elif tags:
-        match_type = "title"
-    else:
-        tags = [label for label, pattern in THEMES.items() if re.search(pattern, description, re.I)] or ["Πολιτισμός & κληρονομιά"]
-        match_type = "description"
-    if key.startswith("HORIZON-CL2-") and "Cluster 2 · Πολιτισμός & κοινωνία" not in tags:
-        tags.append("Cluster 2 · Πολιτισμός & κοινωνία")
+    classification = classify(key,title,description)
+    if not classification: return None
+    relevance, reason = classification
+    match_type = "general" if relevance == "general" else ("description" if relevance == "review" else "title")
+    if not tags:
+        tags = [label for label, pattern in THEMES.items() if re.search(pattern, description, re.I)] if relevance == "review" else []
+    if not tags: tags = ["Οριζόντιες ερευνητικές ευκαιρίες" if relevance == "general" else "Πολιτισμός & κληρονομιά"]
+    if key.startswith("HORIZON-CL2-"): tags.append("Cluster 2 · Πολιτισμός & κοινωνία")
+    opening = ""
+    for field in ("startDate","openingDate","callOpeningDate"):
+        raw = first(m,field)
+        try:
+            opening = dt.date.fromisoformat(raw[:10]).isoformat()
+            break
+        except ValueError: pass
     dates = []
     for value in values(m, "deadlineDate"):
         try: dates.append(dt.date.fromisoformat(str(value)[:10]))
         except ValueError: pass
     future = sorted(set(d for d in dates if d >= today))
     if not future: return None
-    return {"id":identifier, "title":title, "url":PORTAL+urllib.parse.quote(identifier, safe=""), "deadline":future[0].isoformat(), "deadlines":[d.isoformat() for d in future], "source":"EU Funding & Tenders", "category":"Χρηματοδότηση", "programme":programme, "themes":tags, "status":"automatic", "match_type":match_type, "checked_on":today.isoformat()}
+    return {"id":identifier, "title":title, "url":PORTAL+urllib.parse.quote(identifier, safe=""), "deadline":future[0].isoformat(), "deadlines":[d.isoformat() for d in future], "source":"EU Funding & Tenders", "category":"Χρηματοδότηση", "programme":programme, "themes":tags, "status":"automatic", "match_type":match_type, "relevance":relevance, "reason":reason, "call_status":call_status, "opening_date":opening, "checked_on":today.isoformat()}
 
 def search(term, page):
-    query = {"bool":{"must":[{"terms":{"type":["1"]}},{"terms":{"status":["31094502"]}}]}}
+    query = {"bool":{"must":[{"terms":{"type":["1"]}},{"terms":{"status":["31094501","31094502"]}}]}}
     boundary = uuid.uuid4().hex
     fields = {"query":query, "languages":["en"]}
     body = "".join("--"+boundary+"\r\nContent-Disposition: form-data; name=\""+key+"\"\r\nContent-Type: application/json\r\n\r\n"+json.dumps(value)+"\r\n" for key,value in fields.items())+"--"+boundary+"\r\nContent-Disposition: form-data; name=\"displayLanguage\"\r\nContent-Type: text/plain\r\n\r\nen\r\n"+"--"+boundary+"--\r\n"
