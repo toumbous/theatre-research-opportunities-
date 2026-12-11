@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -105,6 +105,17 @@ class NormaliseTests(unittest.TestCase):
         self.assertEqual(calls["CLASSICS-DISCARD-CFP-2027"]["category"],"Call for Papers")
         self.assertNotIn("DARIAH-TRAINING-2027",{x["id"] for x in classics_calls(dt.date(2027,1,12))})
         self.assertEqual(list(classics_calls(dt.date(2027,1,17))),[])
+    def test_drama_education_themes(self):
+        for title,tag in [("Creative writing and playwriting","Θεατρική & δημιουργική γραφή"),("Drama-based language learning","Θέατρο & γλωσσική εκπαίδευση"),("Drama in education","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών"),("Theatre for young audiences","Θέατρο για παιδιά & νέους")]:
+            self.row["metadata"]["title"]=[title]
+            self.assertIn(tag,normalise(self.row,self.today)["themes"])
+        self.assertIsNone(classify("HORIZON-TEST-02","Generic foreign language learning",""))
+    def test_drama_education_calls_expire(self):
+        calls={x["id"]:x for x in drama_education_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),5)
+        self.assertEqual(calls["ERASMUS-EDU-2027-PEX-TEACH-ACA"]["relevance"],"general")
+        self.assertNotIn("DAMU-EMBODIED-2027",{x["id"] for x in drama_education_calls(dt.date(2026,12,31))})
+        self.assertEqual(list(drama_education_calls(dt.date(2027,3,10))),[])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
