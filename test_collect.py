@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -127,6 +127,17 @@ class NormaliseTests(unittest.TestCase):
         self.assertEqual(calls["HOUGHTON-THEATRE-2027"]["category"],"Υποτροφία")
         self.assertNotIn("HOUGHTON-THEATRE-2027",{x["id"] for x in visual_calls(dt.date(2027,1,16))})
         self.assertEqual(list(visual_calls(dt.date(2027,2,8))),[])
+    def test_philosophy_themes(self):
+        for title,tag in [("Performance philosophy","Φιλοσοφία & θεωρία του θεάτρου"),("Deleuze and theatre","Σύγχρονη φιλοσοφία & αισθητική"),("Contemporary dramaturgy","Σύγχρονη δραματουργία & τραγικό"),("Ecodramaturgy and performance","Οικοφιλοσοφία & οικοκριτική των τεχνών"),("Posthumanism and performing arts","Μεταανθρωπισμός, ζωικότητα & ετερότητα")]:
+            self.row["metadata"]["title"]=[title]
+            self.assertIn(tag,normalise(self.row,self.today)["themes"])
+        self.assertIsNone(classify("HORIZON-TEST-02","Multispecies livestock surveillance",""))
+    def test_philosophy_calls_expire(self):
+        calls={x["id"]:x for x in philosophy_calls(dt.date(2026,12,12))}
+        self.assertEqual(len(calls),5)
+        self.assertTrue(all(x["category"]=="Call for Papers" for x in calls.values()))
+        self.assertNotIn("ARTS-THEATRE-VRAI-2027",{x["id"] for x in philosophy_calls(dt.date(2027,1,6))})
+        self.assertEqual(list(philosophy_calls(dt.date(2027,3,1))),[])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
