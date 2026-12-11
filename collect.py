@@ -7,6 +7,7 @@ import urllib.parse
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import uuid
+import html
 
 ROOT = Path(__file__).resolve().parent
 API = "https://api.tech.ec.europa.eu/search-api/prod/rest/search"
@@ -18,7 +19,8 @@ THEMES = {
     "Ψηφιακές ανθρωπιστικές επιστήμες": r"\b(digital humanities|digital heritage|digital cultural|virtual museums?|immersive cultural|digitisation|digitization)\b",
     "Εκπαίδευση & τέχνες": r"\b(arts education|cultural education|creative education|theatre education|theater education)\b",
 }
-QUERIES = ["theatre", "performing arts", "cultural heritage", "cultural and creative", "humanities", "digital heritage", "arts education"]
+QUERIES = ["theatre", "performing arts", "cultural heritage", "cultural and creative", "humanities", "digital heritage", "arts education", "creative europe", "culture", "digital humanities", "Marie Sklodowska Curie"]
+STRONG = r"\b(theatre|theater|performing arts|dramaturgy|scenography|digital humanities|cultural heritage|cultural and creative|creative industries|digital heritage|arts education|cultural education|cultural participation|creative europe|museums?|heritage institutions)\b"
 def values(m, key):
     v = m.get(key, [])
     return v if isinstance(v, list) else [v]
@@ -33,14 +35,26 @@ def normalise(row, today):
     identifier = first(m, "identifier") or first(m, "topicAbbreviation")
     if not title or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{3,159}", identifier): return None
     tags = [label for label, pattern in THEMES.items() if re.search(pattern, title, re.I)]
-    if not tags: return None
+    description = " ".join(first(m, k) for k in ("descriptionByte", "description", "summary", "keywords"))
+    description = html.unescape(re.sub(r"<[^>]*>", " ", description))
+    evidence = re.search(STRONG, description, re.I)
+    if not tags and not evidence:
+        if not re.search(r"\b(CREA-|MSCA|Marie Sklodowska|Marie Skłodowska|European Research Council)"," ".join([identifier,title]),re.I):
+            return None
+        tags = ["Οριζόντιες ερευνητικές ευκαιρίες"]
+        match_type = "general"
+    elif tags:
+        match_type = "title"
+    else:
+        tags = [label for label, pattern in THEMES.items() if re.search(pattern, description, re.I)] or ["Πολιτισμός & κληρονομιά"]
+        match_type = "description"
     dates = []
     for value in values(m, "deadlineDate"):
         try: dates.append(dt.date.fromisoformat(str(value)[:10]))
         except ValueError: pass
     future = sorted(set(d for d in dates if d >= today))
     if not future: return None
-    return {"id":identifier, "title":title, "url":PORTAL+urllib.parse.quote(identifier, safe=""), "deadline":future[0].isoformat(), "deadlines":[d.isoformat() for d in future], "source":"EU Funding & Tenders", "category":"Χρηματοδότηση", "themes":tags, "status":"automatic", "checked_on":today.isoformat()}
+    return {"id":identifier, "title":title, "url":PORTAL+urllib.parse.quote(identifier, safe=""), "deadline":future[0].isoformat(), "deadlines":[d.isoformat() for d in future], "source":"EU Funding & Tenders", "category":"Χρηματοδότηση", "themes":tags, "status":"automatic", "match_type":match_type, "checked_on":today.isoformat()}
 
 def search(term, page):
     query = {"bool":{"must":[{"terms":{"type":["1"]}},{"terms":{"status":["31094502"]}}]}}
