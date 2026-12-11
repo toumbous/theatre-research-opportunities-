@@ -1,0 +1,95 @@
+"""Optional public syndication feeds; never scrape article pages."""
+import datetime as dt
+import email.utils
+import html
+import json
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+import urllib.robotparser
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+AGENT="ResearchOpportunitiesPilot"
+SOURCES=[
+    ("IFTR","https://iftr.org/feed/",{"iftr.org","www.iftr.org"}),
+    ("EADH","https://eadh.org/rss.xml",{"eadh.org","www.eadh.org"}),
+    ("ΕΛΙΔΕΚ","https://www.elidek.gr/feed/",{"elidek.gr","www.elidek.gr"}),
+]
+CALL=r"(?i)\b(call for (papers|abstracts|proposals|chapters|applications|participants)|fellowships?|research grants?|funding call|open call|residenc(y|ies))\b|προκήρυξη|προκηρύξεις|πρόσκληση υποβολής|υποτροφί"
+MAX_BYTES=2_000_000
+
+def allowed(url, hosts):
+    p=urllib.parse.urlsplit(url)
+    return p.scheme=="https" and p.hostname in hosts and not p.username and not p.password and p.port in (None,443)
+
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def __init__(self,hosts): self.hosts=hosts
+    def redirect_request(self,req,fp,code,msg,headers,newurl):
+        if not allowed(newurl,self.hosts): raise ValueError("Unapproved redirect")
+        return super().redirect_request(req,fp,code,msg,headers,newurl)
+
+def get(url,hosts,limit=MAX_BYTES):
+    if not allowed(url,hosts): raise ValueError("Unapproved URL")
+    opener=urllib.request.build_opener(SafeRedirect(hosts))
+    with opener.open(urllib.request.Request(url,headers={"User-Agent":AGENT,"Accept":"application/rss+xml, application/atom+xml, application/xml, text/xml, text/plain"}),timeout=15) as response:
+        data=response.read(limit+1)
+    if len(data)>limit: raise ValueError("Response too large")
+    return data
+
+def date_of(value):
+    try:
+        result=email.utils.parsedate_to_datetime(value)
+    except (ValueError,TypeError):
+        try: result=dt.datetime.fromisoformat(value.replace("Z","+00:00"))
+        except (ValueError,TypeError): return None
+    if result is None: return None
+    if result.tzinfo is None: result=result.replace(tzinfo=dt.timezone.utc)
+    return result.astimezone(dt.timezone.utc).date()
+
+def local(tag): return tag.rsplit("}",1)[-1]
+
+def parse(data,name,hosts,today):
+    if re.search(br"<!\s*(DOCTYPE|ENTITY)",data,re.I): raise ValueError("Unsafe XML")
+    root=ET.fromstring(data)
+    if local(root.tag) not in ("rss","feed","RDF"): raise ValueError("Not a syndication feed")
+    records={}
+    for node in root.iter():
+        if local(node.tag) not in ("item","entry"): continue
+        def child(*names):
+            return next(("".join(n.itertext()).strip() for n in node if local(n.tag) in names),"")
+        title=html.unescape(child("title"))
+        links=[n.get("href") or (n.text or "").strip() for n in node if local(n.tag)=="link" and n.get("rel","alternate")=="alternate"]
+        url=next((x for x in links if x and allowed(x,hosts)),"")
+        published=date_of(child("pubDate","published","date"))
+        if not published or not today-dt.timedelta(days=45)<=published<=today: continue
+        if not title or not url or not re.search(CALL,title): continue
+        # A news publication date is NOT an application deadline.
+        records[url]={"title":title[:300],"url":url,"source":name,"published":published.isoformat(),"status":"unverified"}
+    return sorted(records.values(),key=lambda x:x["published"],reverse=True)[:30]
+
+def main():
+    today=dt.datetime.now(dt.timezone.utc).date()
+    report=[]; items=[]
+    for name,url,hosts in SOURCES:
+        try:
+            p=urllib.parse.urlsplit(url)
+            robots=urllib.robotparser.RobotFileParser()
+            try:
+                raw=get(p.scheme+"://"+p.netloc+"/robots.txt",hosts,200_000)
+                robots.parse(raw.decode("utf-8",errors="replace").splitlines())
+            except urllib.error.HTTPError as e:
+                if e.code not in (404,410): raise
+                robots.parse([])
+            if not robots.can_fetch(AGENT,url): raise ValueError("robots.txt disallows feed")
+            found=parse(get(url,hosts),name,hosts,today)
+            report.append({"source":name,"status":"ok","count":len(found)})
+            items.extend(found)
+        except Exception as e:
+            report.append({"source":name,"status":"unavailable","count":0})
+            print(name,type(e).__name__,str(e))
+    output={"updated_on":today.isoformat(),"sources":report,"items":sorted(items,key=lambda x:x["published"],reverse=True)}
+    Path("discovery.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
+    print("Syndication feed results:",report)
+if __name__=="__main__": main()
