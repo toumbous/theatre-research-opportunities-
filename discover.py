@@ -1,4 +1,4 @@
-"""Optional public syndication feeds; never scrape article pages."""
+"""Bounded public feeds and official Greek catalogue discovery; no full text republished."""
 import datetime as dt
 from zoneinfo import ZoneInfo
 import email.utils
@@ -137,6 +137,115 @@ def parse(data,name,hosts,today,resolve=None):
         records[url]={"title":title[:300],"url":url,"source":name,"published":published.isoformat(),"status":"unverified","deadline_hint":deadline.isoformat(),"deadline_source":"article" if resolve is not None else "feed"}
     return sorted(records.values(),key=lambda x:x["published"],reverse=True)[:30]
 
+# Official catalogues: only a bounded sample of the first page is inspected.
+# Catalogue signals are not verified active calls and never inflate the call count.
+NATIONAL_CATALOGUES = [
+  [
+    "ΥΠΑΙΘΑ · ΤΠΑ",
+    "https://pde.minedu.gov.gr/index.php/tpa-2026-2030/proskliseis-tpa-2026-2030/ypoprogramma-paideias-kai-thriskevmaton",
+    "institution"
+  ],
+  [
+    "ΥΠΑΙΘΑ · Υποτροφίες",
+    "https://www.minedu.gov.gr/anotati-ekpaidefsi/ypotrofies-klirodotimata-anotati-ekpaidefsi",
+    "individual"
+  ],
+  [
+    "Κάλλιπος",
+    "https://kallipos.gr/invitations/",
+    "individual"
+  ],
+  [
+    "ΕΣΠΑ",
+    "https://www.espa.gr/el/Pages/Proclamations.aspx",
+    "institution"
+  ],
+  [
+    "ΙΕΠ",
+    "https://www.iep.edu.gr/nea-anakoinoseis/",
+    "mixed"
+  ],
+  [
+    "ΙΕΠ · Προκηρύξεις",
+    "https://www.iep.edu.gr/tag/diagonismoi-prokiryxeis/",
+    "mixed"
+  ]
+]
+NATIONAL_HOSTS = {"pde.minedu.gov.gr","www.minedu.gov.gr","minedu.gov.gr","kallipos.gr","www.kallipos.gr","espa.gr","www.espa.gr","iep.edu.gr","www.iep.edu.gr"}
+
+class CatalogueLinks(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.links=[]; self.href=None; self.parts=[]
+    def handle_starttag(self,tag,attrs):
+        if tag=="a":
+            self.href=dict(attrs).get("href",""); self.parts=[]
+    def handle_data(self,data):
+        if self.href is not None: self.parts.append(data)
+    def handle_endtag(self,tag):
+        if tag=="a" and self.href is not None:
+            self.links.append((self.href," ".join(" ".join(self.parts).split())))
+            self.href=None; self.parts=[]
+
+def national_scope(title,source):
+    plain=fold(title).replace("ς","σ")
+    if re.search(r"αποτελεσμα|πρακτικ|καταταξ|κατακυρω|ανακλησ|διορισμ|προσληψ|αποσπασε|διαγωνισμ|προμηθει|κτηριακ|κτιριακ|ακινητ|συντηρησ|οδοποι|σχολικη μετακινησ|θεσεισ εργασιασ",plain):
+        return None
+    if source=="Κάλλιπος":
+        if re.search(r"προσκλησ",plain) and re.search(r"202[6-9]|2030|συγγραφ|συγγραμμα",plain): return "publication_support"
+        return None
+    if source=="ΥΠΑΙΘΑ · Υποτροφίες":
+        # University staff and researchers, not ordinary student scholarships.
+        if "υποτρο" in plain and re.search(r"ερευνητ|μεταδιδακτορ|πανεπιστημιακ|διδασκον|καθηγητ|επιστημονικ",plain): return "fellowship"
+        return None
+    topic=r"θεατρ|δραματουργ|πολιτισ|ανθρωπιστικ|καλλιτεχν|χορογραφ|ψηφιοποι|ψηφιακ|τεχνητη νοημοσυνη|ερευνητικ|επιστημονικ|εκπαιδευτικ.{0,30}(υλικ|καινοτομ)|επιμορφωτικ|εγγραμματισμ|ακαδημαικ.{0,30}(συγγραμμα|κινητικοτ)"
+    if not re.search(topic,plain): return None
+    if source.startswith("ΙΕΠ") and not re.search(r"προσκλησ|προκηρυξ|υποβολ|αιτησ|εκδηλωση ενδιαφεροντοσ",plain): return None
+    if source=="ΕΣΠΑ" and not re.search(r"προσκλησ|ερευν|χρηματοδοτ|ενισχυσ|αναπτυξ|δρασ|παρεμβα",plain): return None
+    return "review"
+
+def catalogue_candidates(raw,source,base,audience):
+    parser=CatalogueLinks(); parser.feed(raw.decode("utf-8",errors="replace"))
+    records={}
+    for href,title in parser.links:
+        if not href or not title or len(title)<12: continue
+        url=urllib.parse.urljoin(base,href)
+        url=urllib.parse.urldefrag(url)[0]
+        if url==base or not allowed(url,NATIONAL_HOSTS): continue
+        kind=national_scope(title,source)
+        if not kind: continue
+        if url in records: continue
+        records[url]={"title":title[:300],"url":url,"source":source,"audience":audience,
+                      "kind":kind,"status":"catalogue_review"}
+        if len(records)>=6: break
+    return list(records.values())
+
+def national_catalogues(today):
+    sources=[]; candidates=[]
+    for source,url,audience in NATIONAL_CATALOGUES:
+        try:
+            hosts=NATIONAL_HOSTS
+            origin=urllib.parse.urlsplit(url)
+            robots=urllib.robotparser.RobotFileParser()
+            try:
+                raw=get(origin.scheme+"://"+origin.netloc+"/robots.txt",hosts,200_000)
+                robots.parse(raw.decode("utf-8",errors="replace").splitlines())
+            except urllib.error.HTTPError as exc:
+                if exc.code not in (404,410): raise
+                robots.parse([])
+            if not robots.can_fetch(AGENT,url): raise ValueError("robots.txt disallows catalogue")
+            delay=robots.crawl_delay(AGENT) or robots.crawl_delay("*") or 2
+            if delay>15: raise ValueError("Long crawl delay; catalogue skipped")
+            time.sleep(max(2,delay))
+            found=catalogue_candidates(get(url,hosts),source,url,audience)
+            sources.append({"source":source,"url":url,"status":"ok","count":len(found)})
+            candidates.extend(found)
+        except Exception as exc:
+            print("National catalogue",source,type(exc).__name__,str(exc))
+            sources.append({"source":source,"url":url,"status":"unavailable","count":0})
+    unique={x["url"]:x for x in candidates}
+    return {"updated_on":today.isoformat(),"sources":sources,"candidates":list(unique.values())}
+
 def main():
     today=dt.datetime.now(ZoneInfo("Europe/Athens")).date()
     report=[]; items=[]
@@ -179,7 +288,7 @@ def main():
     for item in sorted(items,key=lambda x:x["source"]!="ΕΛΙΔΕΚ",reverse=True):
         key=dedup_key(item["title"])
         unique[key]=item
-    output={"updated_on":today.isoformat(),"sources":report,"items":sorted(unique.values(),key=lambda x:x["published"],reverse=True)}
+    output={"updated_on":today.isoformat(),"sources":report,"items":sorted(unique.values(),key=lambda x:x["published"],reverse=True),"national":national_catalogues(today)}
     Path("discovery.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
     print("Syndication feed results:",report)
 if __name__=="__main__": main()
