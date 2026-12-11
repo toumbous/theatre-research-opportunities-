@@ -60,7 +60,7 @@ def fold(text):
 
 def relevant(title,name):
     plain=fold(title)
-    excluded=r"πληρωση.{0,30}θεσ|συναψη.{0,30}συμβασ|προμηθει|αναδοχ|κατακυρω|αποτελεσμα|πινακ[αε]|διαγωνισμ|προσληψ|procurement|tender|vacanc|award results"
+    excluded=r"τροποποιησ.{0,50}(καταλογ|πινακ)|φυσικ.{0,10}χημ|ινστιτουτ.{0,15}παστερ|βιοιατρ|βιοχημ|νευροεπιστ|καταταξ|διορισμ|πληρωση.{0,30}θεσ|συναψη.{0,30}συμβασ|προμηθει|αναδοχ|κατακυρω|αποτελεσμα|πινακ[αε]|διαγωνισμ|προσληψ|procurement|tender|vacanc|award results"
     if re.search(excluded,plain): return False
     call=r"προσκλ|προκηρυ|παραταση|υποβολ|open call|call for|applications"
     if name in ("Υπουργείο Πολιτισμού","ΓΓΕΚ","ΙΚΥ","Interreg Ελλάδας","Φεστιβάλ Αθηνών Επιδαύρου","Σύγχρονος Πολιτισμός ΥΠΠΟ"):
@@ -109,7 +109,11 @@ def main():
         except Exception as e:
             report.append({"source":name,"status":"unavailable","count":0})
             print(name,type(e).__name__,str(e))
-    output={"updated_on":today.isoformat(),"sources":report,"items":sorted(items,key=lambda x:x["published"],reverse=True)}
+    unique={}
+    for item in sorted(items,key=lambda x:x["source"]!="ΕΛΙΔΕΚ",reverse=True):
+        key=re.sub(r"[^\w]+"," ",fold(item["title"])).strip()
+        unique[key]=item
+    output={"updated_on":today.isoformat(),"sources":report,"items":sorted(unique.values(),key=lambda x:x["published"],reverse=True)}
     Path("discovery.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
     print("Syndication feed results:",report)
 if __name__=="__main__": main()
