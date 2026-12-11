@@ -686,6 +686,137 @@ def collect_queries(terms, today, searcher=search, workers=MAX_QUERY_WORKERS):
             else: successful+=1
     return records,failures,successful,truncated
 
+# Explicit editorial distinction: a CFP is not necessarily a journal call.
+# A conference with proceedings alone stays a conference.
+PAPER_TYPES = {
+  "ATR-CFP-2027": [
+    "publication"
+  ],
+  "EDTH-CFP-28": [
+    "publication"
+  ],
+  "ARTS-THEATRE-VRAI-2027": [
+    "publication"
+  ],
+  "ADAPTATION-DIGITAL-BODIES-2027": [
+    "publication"
+  ],
+  "THS-MIGRATION-2028": [
+    "publication"
+  ],
+  "THEATRALIA-2027-2": [
+    "publication"
+  ],
+  "DANCE-CHRONICLE-MONSTER-2027": [
+    "publication"
+  ],
+  "UNIBO-DANZA-2027": [
+    "publication"
+  ],
+  "CLASSICS-DISCARD-CFP-2027": [
+    "conference"
+  ],
+  "DAMU-EMBODIED-2027": [
+    "conference"
+  ],
+  "ITYARN-ATINA-2027": [
+    "conference"
+  ],
+  "EASTAP-LISBON-2027": [
+    "conference"
+  ],
+  "ISTR-LIMINAL-2027": [
+    "conference"
+  ],
+  "MPIEA-AESTHETICS-2027": [
+    "conference"
+  ],
+  "ZARAGOZA-POSTHUMAN-2027": [
+    "conference"
+  ],
+  "DGS-VIENNA-2027": [
+    "conference"
+  ],
+  "UTRECHT-HOK-2027": [
+    "conference"
+  ],
+  "SIGHUM-2027": [
+    "conference"
+  ],
+  "UPF-MARGINS-2027": [
+    "conference"
+  ],
+  "DARIAH-ANNUAL-2027": [
+    "conference"
+  ],
+  "EAMT-2027": [
+    "conference"
+  ],
+  "HTN-GHENT-2027": [
+    "conference"
+  ],
+  "ASHPC-2027": [
+    "conference"
+  ],
+  "DCAC-2027": [
+    "conference"
+  ],
+  "EVA-LONDON-2027": [
+    "conference"
+  ],
+  "AARHUS-AI-SSH-2027": [
+    "conference"
+  ],
+  "HPSF-2027": [
+    "conference"
+  ],
+  "ISC-POSTERS-2027": [
+    "conference"
+  ],
+  "CASAXR-2027": [
+    "conference"
+  ],
+  "LAMDA-COMPARATIVE-2027": [
+    "conference"
+  ],
+  "SMI-ICTMD-DANCE-2027": [
+    "conference"
+  ],
+  "CND-DANCE-POWER-2027": [
+    "conference"
+  ],
+  "HM-ATHENS-ARTS-2027": [
+    "conference"
+  ],
+  "NCCPR-OULU-2027": [
+    "conference"
+  ],
+  "BSA-CFP-2027": [
+    "conference"
+  ],
+  "THEATRICAL-VOICE-2027": [
+    "conference"
+  ],
+  "USF-MEDIEVAL-2027": [
+    "conference"
+  ],
+  "CCLS-2027": [
+    "conference",
+    "publication"
+  ]
+}
+
+def opportunity_types(item):
+    category=item.get("category","")
+    if category=="Call for Papers":
+        return list(PAPER_TYPES.get(item["id"].upper(),["cfp_review"]))
+    if category=="Χρηματοδότηση":
+        kind=item.get("funding_kind","unclassified")
+        return [kind if kind in ("research","project","unclassified") else "unclassified"]
+    if category=="Υποτροφία": return ["fellowship"]
+    if category in ("Καλλιτεχνική φιλοξενία","Καλλιτεχνική κινητικότητα","Καλλιτεχνική παραγωγή"): return ["artistic"]
+    return ["other"]
+
 def main():
     today=dt.datetime.now(ZoneInfo("Europe/Athens")).date()
     started=time.monotonic()
@@ -703,6 +834,8 @@ def main():
         if item["id"].upper() not in existing:
             records[item["id"]]=item
     records={k:extend_scope(funding_enrich(v)) for k,v in records.items()}
+    for item in records.values():
+        item["opportunity_types"]=opportunity_types(item)
     output={"updated_on":today.isoformat(),"partial":bool(failures or truncated),"failed_queries":failures,"capped_queries":truncated,"items":sorted(records.values(),key=lambda x:(x["deadline"],x["title"]))}
     (ROOT/"opportunities.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"{len(records)} candidate grants; successful queries: {successful}/{len(QUERIES)}; workers: {MAX_QUERY_WORKERS}; elapsed {time.monotonic()-started:.1f}s")
