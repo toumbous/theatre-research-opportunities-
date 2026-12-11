@@ -27,7 +27,7 @@
 <article data-audience="faculty staff doctoral institution"><small>COST · Ερευνητικά δίκτυα</small><h3>Συμμετοχή σε υπάρχοντα COST Actions</h3><p>Αναζήτηση ενεργών δικτύων και ομάδων εργασίας. Η συμμετοχή υπόκειται στους όρους κάθε δράσης.</p><a href="https://www.cost.eu/cost-actions-event/browse-actions/?country=all&amp;limit=10&amp;sort=DESC&amp;sortby=cso_approval_date&amp;status=active" target="_blank" rel="noopener noreferrer">Ενεργές δράσεις ↗</a> · <a href="https://www.cost.eu/cost-actions/participate-in-an-ongoing-action/" target="_blank" rel="noopener noreferrer">Οδηγίες συμμετοχής ↗</a></article>
 <article data-audience="faculty staff doctoral institution"><small>COST · Νέες ερευνητικές δράσεις</small><h3>Υποβολή πρότασης για COST Action</h3><p>Οδηγίες και επίσημες πληροφορίες για την ετήσια διαδικασία υποβολής.</p><a href="https://www.cost.eu/how-to-apply/" target="_blank" rel="noopener noreferrer">Πώς υποβάλλεται πρόταση ↗</a></article>
 <article data-audience="faculty doctoral"><small>EURAXESS · Κινητικότητα</small><h3>Fellowships και ερευνητική φιλοξενία</h3><p>Αναζήτηση χρηματοδότησης, ερευνητικών θέσεων και ευκαιριών φιλοξενίας.</p><a href="https://euraxess.ec.europa.eu/jobs/search" target="_blank" rel="noopener noreferrer">Αναζήτηση ευκαιριών ↗</a></article>
-</div><h2>Συναφή ενεργά ερευνητικά δίκτυα COST</h2><p class="muted">Ενδεικτική αυτόματη επιλογή από τις πρόσφατες σελίδες του επίσημου καταλόγου. Η ημερομηνία λήξης αφορά τη δράση, όχι την προθεσμία αίτησης. Η συμμετοχή στις ομάδες εργασίας υπόκειται σε έγκριση.</p><label>Αναζήτηση δικτύων<input id="network-search" type="search" placeholder="Τίτλος, κωδικός, θεματικό πεδίο"></label><p id="network-status" role="status">Φόρτωση δικτύων…</p><div id="network-cards" class="cards"></div><p><small>Πηγή: <a href="https://www.cost.eu/cost-actions-event/browse-actions/" target="_blank" rel="noopener noreferrer">COST Association</a> · Μη εμπορική χρήση.</small></p></section><section class="panel" id="panel-greece" hidden><h2>Ελληνικές χρηματοδοτήσεις και πολιτιστικά προγράμματα</h2>
+</div><h2>Συναφή ενεργά ερευνητικά δίκτυα COST</h2><p class="muted">Ενδεικτική αυτόματη επιλογή από τις πρόσφατες σελίδες του επίσημου καταλόγου. Η ημερομηνία λήξης αφορά τη δράση, όχι την προθεσμία αίτησης. Η συμμετοχή στις ομάδες εργασίας υπόκειται σε έγκριση.</p><label>Αναζήτηση δικτύων<input id="network-search" type="search" placeholder="Τίτλος, κωδικός, θεματικό πεδίο"></label><label><input id="network-review" type="checkbox" style="width:auto"> Εμφάνιση δικτύων με περιφερειακή ή αβέβαιη συνάφεια</label><p id="network-status" role="status">Φόρτωση δικτύων…</p><div id="network-cards" class="cards"></div><p><small>Πηγή: <a href="https://www.cost.eu/cost-actions-event/browse-actions/" target="_blank" rel="noopener noreferrer">COST Association</a> · Μη εμπορική χρήση.</small></p></section><section class="panel" id="panel-greece" hidden><h2>Ελληνικές χρηματοδοτήσεις και πολιτιστικά προγράμματα</h2>
 <p class="muted">Επίσημοι κατάλογοι και προγράμματα. Δεν δηλώνεται ότι κάθε πρόσκληση είναι ανοικτή ή ότι το Τμήμα μπορεί να υποβάλει αυτοτελώς πρόταση. Για πολιτιστικές επιχορηγήσεις ελέγξτε το Μητρώο Πολιτιστικών Φορέων, τους δικαιούχους και τη δυνατότητα συνεργασίας μέσω ΕΚΠΑ/ΕΛΚΕ.</p>
 <div class="cards">
 <article data-audience="artist institution"><small>ΥΠΠΟ · Δημιουργική Ελλάδα</small><h3>Θέατρο και σύγχρονος πολιτισμός</h3><p>Παραγωγές, φεστιβάλ, περιοδείες και πολιτιστικές δράσεις.</p><a href="https://portal.culture.gov.gr/epichorigiseis/theatro/" target="_blank" rel="noopener noreferrer">Θέατρο ↗</a> · <a href="https://portal.culture.gov.gr/epichorigiseis/" target="_blank" rel="noopener noreferrer">Όλες οι επιχορηγήσεις ↗</a></article>
@@ -80,17 +80,17 @@ let networkData=null;
 function renderNetworks(){
  if(!networkData)return;
  const q=$('network-search').value.toLocaleLowerCase('el');
- const items=networkData.items.filter(x=>x.start<=today()&&x.end>=today()&&[x.title,x.id,...x.themes].join(' ').toLocaleLowerCase('el').includes(q));
+ const items=networkData.items.filter(x=>($('network-review').checked||['direct','related'].includes(x.relevance))&&x.start<=today()&&x.end>=today()&&[x.title,x.id,...x.themes].join(' ').toLocaleLowerCase('el').includes(q));
  $('network-cards').replaceChildren();
  $('network-status').textContent=items.length+' συναφή δίκτυα · '+networkData.pages+' σελίδες καταλόγου · '+networkData.updated_on+(networkData.status==='unavailable'?' · Η πηγή δεν είναι διαθέσιμη':networkData.status==='partial'?' · Μερική συλλογή':'')+' · Μη εξαντλητική κάλυψη';
  if(networkData.updated_on<new Date(Date.now()-3*86400000).toISOString().slice(0,10)){$('network-status').textContent+=' · Η συλλογή είναι παρωχημένη.';return}
  for(const x of items){const url=new URL(x.url);if(url.protocol!=='https:'||!['cost.eu','www.cost.eu'].includes(url.hostname)||!/^\/actions\/CA\d{5}\/?$/i.test(url.pathname))continue;
  const card=el('article');card.append(el('small','COST · '+x.id),el('h3',x.title),el('p','Διάρκεια δράσης: '+x.start+' έως '+x.end));
  const tags=el('div');for(const tag of x.themes)tags.append(el('span',tag,'tag'));card.append(tags);
- const a=el('a','Επίσημη δράση και οδηγίες συμμετοχής ↗');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';card.append(a);$('network-cards').append(card)}
+ if(x.reason)card.append(el('p',x.reason,'section-note'));const a=el('a','Επίσημη δράση και οδηγίες συμμετοχής ↗');a.href=url.href;a.target='_blank';a.rel='noopener noreferrer';card.append(a);$('network-cards').append(card)}
 }
-$('network-search').addEventListener('input',renderNetworks);
-fetch('./networks.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{networkData=data;$('metric-networks').textContent=stale(data.updated_on)||data.status==='unavailable'?'—':data.items.filter(x=>x.start<=today()&&x.end>=today()).length;renderNetworks()}).catch(()=>{$('network-status').textContent='Δεν υπάρχει ακόμη διαθέσιμη συλλογή. Χρησιμοποιήστε τον επίσημο κατάλογο COST.'});
+$('network-search').addEventListener('input',renderNetworks);$('network-review').addEventListener('change',renderNetworks);
+fetch('./networks.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{networkData=data;$('metric-networks').textContent=stale(data.updated_on)||data.status==='unavailable'?'—':data.items.filter(x=>x.start<=today()&&x.end>=today()&&['direct','related'].includes(x.relevance)).length;renderNetworks()}).catch(()=>{$('network-status').textContent='Δεν υπάρχει ακόμη διαθέσιμη συλλογή. Χρησιμοποιήστε τον επίσημο κατάλογο COST.'});
 
 const panels=['grants','news','networks','greece','mobility','calendar','sources'];
 function showPanel(view,scroll=false){
@@ -116,7 +116,7 @@ function filterAudience(){
 }
 $('audience').addEventListener('change',filterAudience);filterAudience();
 function updateSummary(){
- const active=records.filter(x=>x.deadline>=today());
+ const active=records.filter(x=>x.deadline>=today()&&(['direct','related','general'].includes(relevanceOf(x))));
  $('metric-grants').textContent=stale(info.updated_on)?'—':active.length;
  $('metric-deadlines').textContent=stale(info.updated_on)?'—':active.filter(x=>dayDiff(x.deadline,today())<=30).length;
 }
@@ -145,7 +145,7 @@ function renderCalendar(){
 }
 $('prev-month').addEventListener('click',()=>changeMonth(-1));$('next-month').addEventListener('click',()=>changeMonth(1));$('reset-month').addEventListener('click',()=>{monthCursor=today().slice(0,7);selectedDay=null;renderCalendar()});
 showPanel('grants');
-function refreshDates(){if(info){updateSummary();render();renderCalendar()}if(discoveryData)renderDiscovery();if(networkData){$('metric-networks').textContent=stale(networkData.updated_on)||networkData.status==='unavailable'?'—':networkData.items.filter(x=>x.start<=today()&&x.end>=today()).length;renderNetworks()}}
+function refreshDates(){if(info){updateSummary();render();renderCalendar()}if(discoveryData)renderDiscovery();if(networkData){$('metric-networks').textContent=stale(networkData.updated_on)||networkData.status==='unavailable'?'—':networkData.items.filter(x=>x.start<=today()&&x.end>=today()&&['direct','related'].includes(x.relevance)).length;renderNetworks()}}
 let lastDate=today();
 function checkDateChange(){const now=today();if(now!==lastDate){lastDate=now;refreshDates()}}
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkDateChange()});
