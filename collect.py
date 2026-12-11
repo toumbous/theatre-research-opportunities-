@@ -310,7 +310,10 @@ def normalise(row, today):
         item["funding_kind"]="project"
     return funding_enrich(item)
 
-# At most two in-flight requests; pace starts across both workers.
+# Six independent queries may be in flight, with one shared request-start
+# budget. These conservative client limits are not official server quotas.
+MAX_QUERY_WORKERS = 6
+REQUEST_INTERVAL = 0.5
 # A rate-limited response pauses subsequent requests or ends this run's collection
 # if the server requests a longer delay. No aggressive automatic retries.
 _request_lock = threading.Lock()
@@ -319,11 +322,17 @@ _rate_stop = False
 
 def wait_for_request():
     global _next_request
-    with _request_lock:
-        if _rate_stop: raise RuntimeError("API rate limit: remaining requests skipped")
-        delay = _next_request - time.monotonic()
-        if delay > 0: time.sleep(delay)
-        _next_request = time.monotonic() + 0.5
+    while True:
+        with _request_lock:
+            if _rate_stop: raise RuntimeError("API rate limit: remaining requests skipped")
+            now = time.monotonic()
+            delay = _next_request - now
+            if delay <= 0:
+                _next_request = now + REQUEST_INTERVAL
+                return
+        # Release the lock while waiting so a 429 received by another worker
+        # can extend the shared cooldown before any new request starts.
+        time.sleep(delay)
 
 def rate_limit_pause(header):
     global _next_request, _rate_stop
@@ -662,12 +671,12 @@ def collect_term(term, today, searcher=search):
         return records,capped,f"{type(exc).__name__}: {exc}"
     return records,capped,None
 
-def collect_queries(terms, today, searcher=search, workers=2):
+def collect_queries(terms, today, searcher=search, workers=MAX_QUERY_WORKERS):
     records={}; failures=[]; successful=0; truncated=[]
     terms=list(dict.fromkeys(terms))
     # executor.map returns results in original query order, keeping the previous
     # deterministic last-query-wins merge even when requests finish out of order.
-    with ThreadPoolExecutor(max_workers=max(1,min(2,workers))) as pool:
+    with ThreadPoolExecutor(max_workers=max(1,min(MAX_QUERY_WORKERS,workers))) as pool:
         for term,(items,capped,error) in zip(terms,pool.map(lambda term:collect_term(term,today,searcher),terms)):
             records.update(items)
             if capped: truncated.append(term)
@@ -696,5 +705,5 @@ def main():
     records={k:extend_scope(funding_enrich(v)) for k,v in records.items()}
     output={"updated_on":today.isoformat(),"partial":bool(failures or truncated),"failed_queries":failures,"capped_queries":truncated,"items":sorted(records.values(),key=lambda x:(x["deadline"],x["title"]))}
     (ROOT/"opportunities.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(f"{len(records)} candidate grants; successful queries: {successful}/{len(QUERIES)}; elapsed {time.monotonic()-started:.1f}s")
+    print(f"{len(records)} candidate grants; successful queries: {successful}/{len(QUERIES)}; workers: {MAX_QUERY_WORKERS}; elapsed {time.monotonic()-started:.1f}s")
 if __name__=="__main__": main()
