@@ -3,6 +3,11 @@ import datetime as dt
 import json
 import re
 import urllib.request
+import urllib.error
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from email.utils import parsedate_to_datetime
 import urllib.parse
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -305,6 +310,36 @@ def normalise(row, today):
         item["funding_kind"]="project"
     return funding_enrich(item)
 
+# At most two in-flight requests; pace starts across both workers.
+# A rate-limited response pauses subsequent requests or ends this run's collection
+# if the server requests a longer delay. No aggressive automatic retries.
+_request_lock = threading.Lock()
+_next_request = 0.0
+_rate_stop = False
+
+def wait_for_request():
+    global _next_request
+    with _request_lock:
+        if _rate_stop: raise RuntimeError("API rate limit: remaining requests skipped")
+        delay = _next_request - time.monotonic()
+        if delay > 0: time.sleep(delay)
+        _next_request = time.monotonic() + 0.5
+
+def rate_limit_pause(header):
+    global _next_request, _rate_stop
+    try:
+        delay = float(header)
+    except (ValueError, TypeError):
+        try:
+            delay = (parsedate_to_datetime(header)-dt.datetime.now(dt.timezone.utc)).total_seconds()
+        except (ValueError, TypeError, OverflowError):
+            delay = 60.0
+    with _request_lock:
+        if delay > 120:
+            _rate_stop = True
+        else:
+            _next_request = max(_next_request, time.monotonic()+max(2.0,delay))
+
 def search(term, page):
     query = {"bool":{"must":[{"terms":{"type":["1"]}},{"terms":{"status":["31094501","31094502"]}}]}}
     boundary = uuid.uuid4().hex
@@ -312,8 +347,13 @@ def search(term, page):
     body = "".join("--"+boundary+"\r\nContent-Disposition: form-data; name=\""+key+"\"\r\nContent-Type: application/json\r\n\r\n"+json.dumps(value)+"\r\n" for key,value in fields.items())+"--"+boundary+"\r\nContent-Disposition: form-data; name=\"displayLanguage\"\r\nContent-Type: text/plain\r\n\r\nen\r\n"+"--"+boundary+"--\r\n"
     url = API+"?"+urllib.parse.urlencode({"apiKey":"SEDIA","text":term,"pageSize":50,"pageNumber":page,"sortBy":"deadlineDate","orderBy":"DESC"})
     req = urllib.request.Request(url, data=body.encode(), headers={"Content-Type":"multipart/form-data; boundary="+boundary,"Accept":"application/json","User-Agent":"ResearchOpportunitiesPilot/0.1"})
-    with urllib.request.urlopen(req,timeout=25) as response:
-        obj=json.load(response)
+    wait_for_request()
+    try:
+        with urllib.request.urlopen(req,timeout=25) as response:
+            obj=json.load(response)
+    except urllib.error.HTTPError as exc:
+        if exc.code==429: rate_limit_pause(exc.headers.get("Retry-After") if exc.headers else None)
+        raise
     if not isinstance(obj.get("results"),list): raise ValueError("Unexpected API response schema")
     return obj["results"], obj.get("totalResults")
 
@@ -608,22 +648,39 @@ def extend_scope(item):
         item["match_type"]="curated_scope"
     return item
 
+def collect_term(term, today, searcher=search):
+    records={}; capped=False
+    try:
+        for page in range(1,4):
+            rows,total=searcher(term,page)
+            for row in rows:
+                item=normalise(row,today)
+                if item: records[item["id"]]=item
+            if len(rows)<50 or (isinstance(total,int) and page*50>=total): break
+            if page==3: capped=True
+    except Exception as exc:
+        return records,capped,f"{type(exc).__name__}: {exc}"
+    return records,capped,None
+
+def collect_queries(terms, today, searcher=search, workers=2):
+    records={}; failures=[]; successful=0; truncated=[]
+    terms=list(dict.fromkeys(terms))
+    # executor.map returns results in original query order, keeping the previous
+    # deterministic last-query-wins merge even when requests finish out of order.
+    with ThreadPoolExecutor(max_workers=max(1,min(2,workers))) as pool:
+        for term,(items,capped,error) in zip(terms,pool.map(lambda term:collect_term(term,today,searcher),terms)):
+            records.update(items)
+            if capped: truncated.append(term)
+            if error:
+                failures.append(term)
+                print(f"{term}: {error}")
+            else: successful+=1
+    return records,failures,successful,truncated
+
 def main():
     today=dt.datetime.now(ZoneInfo("Europe/Athens")).date()
-    records={}; failures=[]; successful=0; truncated=[]
-    for term in QUERIES:
-        try:
-            for page in range(1,4):
-                rows,total=search(term,page)
-                for row in rows:
-                    item=normalise(row,today)
-                    if item: records[item["id"]]=item
-                if len(rows)<50 or (isinstance(total,int) and page*50>=total): break
-                if page==3: truncated.append(term)
-            successful+=1
-        except Exception as exc:
-            failures.append(term)
-            print(f"{term}: {type(exc).__name__}: {exc}")
+    started=time.monotonic()
+    records,failures,successful,truncated=collect_queries(QUERIES,today)
     if not successful: raise SystemExit("All API queries failed; do not deploy an empty replacement.")
     # Official annual call is published outside Funding & Tenders (national agencies).
     # Dated editorial entry, expires automatically; not presented as a theatre-only call.
@@ -639,5 +696,5 @@ def main():
     records={k:extend_scope(funding_enrich(v)) for k,v in records.items()}
     output={"updated_on":today.isoformat(),"partial":bool(failures or truncated),"failed_queries":failures,"capped_queries":truncated,"items":sorted(records.values(),key=lambda x:(x["deadline"],x["title"]))}
     (ROOT/"opportunities.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
-    print(f"{len(records)} candidate grants; successful queries: {successful}/{len(QUERIES)}")
+    print(f"{len(records)} candidate grants; successful queries: {successful}/{len(QUERIES)}; elapsed {time.monotonic()-started:.1f}s")
 if __name__=="__main__": main()
