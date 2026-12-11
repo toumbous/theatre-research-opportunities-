@@ -13,6 +13,8 @@ from pathlib import Path
 
 AGENT="ResearchOpportunitiesPilot"
 SOURCES=[
+    ("Υπουργείο Πολιτισμού","https://portal.culture.gov.gr/feed/",{"portal.culture.gov.gr"}),
+    ("ΓΓΕΚ","https://gsri.gov.gr/feed/",{"gsri.gov.gr","www.gsri.gov.gr"}),
     ("IFTR","https://iftr.org/feed/",{"iftr.org","www.iftr.org"}),
     ("EADH","https://eadh.org/rss.xml",{"eadh.org","www.eadh.org"}),
     ("ΕΛΙΔΕΚ","https://www.elidek.gr/feed/",{"elidek.gr","www.elidek.gr"}),
@@ -48,6 +50,13 @@ def date_of(value):
     if result.tzinfo is None: result=result.replace(tzinfo=dt.timezone.utc)
     return result.astimezone(dt.timezone.utc).date()
 
+GREEK_FUNDING=r"(?i)επιχορηγ|χρηματοδ[όο]τη|υποτροφ|ερευνητικ[ώωόοήηάα]|πολιτιστικ[ώωόοήηάα]|υποβολ[ήη].{0,30}προτ[άα]σ"
+GREEK_EXCLUDE=r"(?i)πλήρωση.{0,30}θέσ|σύναψη.{0,30}συμβάσ|προμήθεια|ανάδοχ|κατακύρωση|αποτελέσματα|πίνακ[αε]ς|διαγωνισμ[όο]ς"
+def relevant(title,name):
+    if name in ("Υπουργείο Πολιτισμού","ΓΓΕΚ"):
+        return bool(re.search(GREEK_FUNDING,title) and not re.search(GREEK_EXCLUDE,title) and re.search(r"(?i)προσκλ[ήη]|προκ[ήη]ρυ|παρ[άα]ταση|υποβολ[ήη]|open call",title))
+    return bool(re.search(CALL,title))
+
 def local(tag): return tag.rsplit("}",1)[-1]
 
 def parse(data,name,hosts,today):
@@ -64,7 +73,7 @@ def parse(data,name,hosts,today):
         url=next((x for x in links if x and allowed(x,hosts)),"")
         published=date_of(child("pubDate","published","date"))
         if not published or not today-dt.timedelta(days=45)<=published<=today: continue
-        if not title or not url or not re.search(CALL,title): continue
+        if not title or not url or not relevant(title,name): continue
         # A news publication date is NOT an application deadline.
         records[url]={"title":title[:300],"url":url,"source":name,"published":published.isoformat(),"status":"unverified"}
     return sorted(records.values(),key=lambda x:x["published"],reverse=True)[:30]
