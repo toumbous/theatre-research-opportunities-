@@ -6,3 +6,6 @@ Independent pilot in a dedicated public repository. No paid services, private cr
 3. For automation, enable GitHub Pages with GitHub Actions source, and run the Research opportunities workflow manually. Verify logs and published page before embedding.
 4. Use the independent page in a CMS iframe only with institutional approval. IFTR, EADH, ELIDEK, COST and EURAXESS are direct links only; automated integration is not implemented. Verify terms before enabling other collectors.
 5. Keep standard public GitHub-hosted runners and GitHub Pages free limits; configure zero spending limit where available. Never enable paid services.
+
+## Version 0.2
+EU relevance now includes descriptions and selected horizontal programmes. RSS endpoints for IFTR, EADH and ELIDEK are experimental: the collector respects robots.txt, fetches only feeds, and reports unavailable endpoints. Confirm publisher terms before institutional use. Recent call titles and links are shown separately, never asserted open. Other sources remain direct links. No paid services. Run `python -m unittest -v` and `python discover.py` locally or use Actions.
