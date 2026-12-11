@@ -94,14 +94,28 @@ PRODUCTION_THEMES = {
     "Θεατρική παραγωγή & οικονομία παραστατικών τεχνών": r"\b(theatrical production|theatre production|theater production|performing arts production|performance economies|economics of (?:theatre|theater|performing arts)|performing arts labour|performing arts labor|artistic labour|artistic labor|theatre management|theater management|performing arts management)\b",
     "Πολιτιστική πολιτική & θεατρικοί θεσμοί": r"\b(cultural polic(?:y|ies)|theatre institutions?|theater institutions?|performing arts institutions?|cultural governance|theatre festival management|performing arts governance|cultural management)\b",
 }
-THEMES = {**SOCIAL_THEMES,**PERFORMANCE_THEMES,**CLASSICS_THEMES,**DRAMA_EDU_THEMES,**VISUAL_THEMES,**PHILOSOPHY_THEMES,**HISTORY_THEMES,**TEXT_THEMES,**TECH_THEMES,**THEATRE_HISTORY_THEMES,**DANCE_THEMES,**PRODUCTION_THEMES,
+REMAINING_THEMES = {
+    "Μεσαιωνικό & αναγεννησιακό θέατρο": r"\b(medieval (theatre|theater|drama)|renaissance (theatre|theater|drama)|early modern (theatre|theater|drama|stage)|venetian crete)\b",
+    "Σαιξπηρικές σπουδές & διασκευές": r"\b(shakespeare\w*|shakespearian)\b",
+    "Φύλο, ετερότητα & αναπαράσταση στο θέατρο": r"\b(gender|sexuality|queer|feminist|alterity)\b.{0,65}\b(theatre|theater|drama|dramaturgy|performance|literature)\b|\b(theatre|theater|drama|dramaturgy|performance|literature)\b.{0,65}\b(gender|sexuality|queer|feminist|alterity)\b",
+    "Παγκόσμια & ευρωπαϊκή δραματολογία": r"\b(world drama|world theatre|european drama|european dramaturgy|modern european theatre|postdramatic theatre|postdramatic theater|strindberg|pirandello|dramatic modernism)\b",
+    "Θέατρο-ντοκουμέντο & μαρτυρία": r"\b(documentary theatre|documentary theater|verbatim theatre|verbatim theater|testimonial theatre|documentary performance|theatre of testimony)\b",
+    "Θέατρο, κινηματογράφος & διαμεσικότητα": r"\b(theatre and (film|cinema)|theater and (film|cinema)|film and theatre|intermedial theatre|intermedial performance|theatre intermediality|theatrical remediation)\b",
+    "Σκηνογραφία νέων μέσων & site-specific performance": r"\b(digital scenography|multimedia scenography|new media scenography|site-specific (theatre|theater|performance)|public space performance|immersive scenography|virtual scenography)\b",
+    "Στρατηγική διοίκηση & καινοτομία πολιτισμού": r"\b(arts|cultur\w*|creative industries|museum\w*|performing arts)\b.{0,65}\b(management|organizational innovation|organisational innovation|strategy|entrepreneurship|business model\w*)\b|\b(management|strategy|innovation|entrepreneurship)\b.{0,65}\b(cultural organisations?|cultural organizations?|creative industries|performing arts)\b",
+    "Αρχαία φιλοσοφία & ψυχολογία του δράματος": r"\b(ancient greek philosophy|ancient philosophy|sophistic movement|sophists|psychology of (ancient |greek )?(drama|tragedy|comedy))\b",
+    "Νεοελληνική λογοτεχνία & διδακτική": r"\b(modern greek literature|modern greek poetry|postwar greek poetry|greek literary studies|literature pedagogy|literature teaching|teaching literature|literary education)\b",
+    "Επιθεώρηση, κωμωδία & δημοφιλή θεάματα": r"\b(theatrical revue|musical revue|popular theatre|popular theater|popular entertainment|greek comedy|comic theatre|comic theater|comedy studies|comic performance)\b",
+    "Μεσογειακές σπουδές & πολιτισμικές ανταλλαγές": r"\b(mediterranean studies|mediterranean cultural history|mediterranean theatre|mediterranean theater|mediterranean cultural exchange\w*|mediterranean heritage)\b",
+}
+THEMES = {**SOCIAL_THEMES,**PERFORMANCE_THEMES,**CLASSICS_THEMES,**DRAMA_EDU_THEMES,**VISUAL_THEMES,**PHILOSOPHY_THEMES,**HISTORY_THEMES,**TEXT_THEMES,**TECH_THEMES,**THEATRE_HISTORY_THEMES,**DANCE_THEMES,**PRODUCTION_THEMES,**REMAINING_THEMES,
     "Θέατρο & παραστατικές τέχνες": r"\b(theatre|theater|performing arts|dramaturgy|scenography|dance|performance studies)\b",
     "Πολιτισμός & κληρονομιά": r"\b(cultural heritage|cultural and creative|creative industries|cultural diversity|culture|museums?|archives?)\b",
     "Ανθρωπιστικές επιστήμες": r"\b(humanities|arts and humanities|social sciences|historical research|philosophy)\b",
     "Ψηφιακές ανθρωπιστικές επιστήμες": r"\b(digital humanities|digital heritage|digital cultural|virtual museums?|immersive cultural|digitisation|digitization)\b",
     "Εκπαίδευση & τέχνες": r"\b(arts education|cultural education|creative education|theatre education|theater education)\b",
 }
-QUERIES = ["theatre", "performing arts", "cultural heritage", "cultural and creative", "humanities", "digital heritage", "arts education", "creative europe", "culture", "digital humanities", "Marie Sklodowska Curie", "HORIZON-CL2", "HORIZON-ERC", "ERC", "HORIZON-MSCA", "HORIZON-INFRA", "HORIZON-WIDERA", "HORIZON-CL4 virtual worlds", "HORIZON-CL2-2027-01-HERITAGE", "HORIZON-CL2-2027-02-HERITAGE", "performing arts cultural and creative industries", "theatre education digital", "drama pedagogy", "digital pedagogy arts education", "immersive learning", "ERASMUS-EDU digital education", "applied theatre", "community theatre", "diaspora theatre", "arts-based research", "modern Greek studies", "theatre sociology", "CERV-2026-CITIZENS-REM-HISTMIGRATION", "ERASMUS-JMO-HEI-TCH-RSCH-MODULE", "actor training", "Stanislavski", "performance studies ancient drama", "practice as research performing arts", "theatre social inclusion", "theatre mental health disability", "artistic residencies", "ancient Greek drama", "classical reception", "theatre translation", "theatre criticism", "theatre semiotics", "digital cultural heritage archives", "creative writing theatre pedagogy", "drama language learning", "arts based curriculum", "theatre for young audiences", "ERASMUS-EDU-2027-PEX-TEACH-ACA", "scenography costume design", "theatre architecture performance space", "theatre visual arts", "political theatre spectacle", "performing arts collections museum education", "performance philosophy", "theatre theory contemporary dramaturgy", "Deleuze theatre", "ecodramaturgy environmental humanities", "posthumanism performing arts", "biopolitics theatre", "book history publishing history", "intellectual history circulation of ideas", "modern European cultural history", "colonial history archives", "history of political ideologies", "Greek Revolution philhellenism", "computational literary studies", "corpus linguistics humanities", "translation studies", "language technology cultural heritage", "comparative literature semiotics", "digital humanities research infrastructures", "research software humanities", "scientific computing research infrastructure humanities", "research workflow automation", "AI agents cultural heritage", "virtual reality performing arts", "computer animation cultural heritage", "interactive storytelling serious games", "history of acting theatre", "theatre company history repertoire", "comparative theatre historiography", "dance studies dance history", "contemporary dance choreography", "dance archives memory", "dance politics embodiment", "dance pedagogy", "dance curation festivals", "history of theatre directing", "theatrical production performance economies", "cultural policy performing arts institutions"]
+QUERIES = ["theatre","performing arts","cultural heritage","cultural and creative","humanities","digital heritage","arts education","creative europe","culture","digital humanities","Marie Sklodowska Curie","HORIZON-CL2","HORIZON-ERC","ERC","HORIZON-MSCA","HORIZON-INFRA","HORIZON-WIDERA","HORIZON-CL4 virtual worlds","HORIZON-CL2-2027-01-HERITAGE","HORIZON-CL2-2027-02-HERITAGE","performing arts cultural and creative industries","theatre education digital","drama pedagogy","digital pedagogy arts education","immersive learning","ERASMUS-EDU digital education","applied theatre","community theatre","diaspora theatre","arts-based research","modern Greek studies","theatre sociology","CERV-2026-CITIZENS-REM-HISTMIGRATION","ERASMUS-JMO-HEI-TCH-RSCH-MODULE","actor training","Stanislavski","performance studies ancient drama","practice as research performing arts","theatre social inclusion","theatre mental health disability","artistic residencies","ancient Greek drama","classical reception","theatre translation","theatre criticism","theatre semiotics","digital cultural heritage archives","creative writing theatre pedagogy","drama language learning","arts based curriculum","theatre for young audiences","ERASMUS-EDU-2027-PEX-TEACH-ACA","scenography costume design","theatre architecture performance space","theatre visual arts","political theatre spectacle","performing arts collections museum education","performance philosophy","theatre theory contemporary dramaturgy","Deleuze theatre","ecodramaturgy environmental humanities","posthumanism performing arts","biopolitics theatre","book history publishing history","intellectual history circulation of ideas","modern European cultural history","colonial history archives","history of political ideologies","Greek Revolution philhellenism","computational literary studies","corpus linguistics humanities","translation studies","language technology cultural heritage","comparative literature semiotics","digital humanities research infrastructures","research software humanities","scientific computing research infrastructure humanities","research workflow automation","AI agents cultural heritage","virtual reality performing arts","computer animation cultural heritage","interactive storytelling serious games","history of acting theatre","theatre company history repertoire","comparative theatre historiography","dance studies dance history","contemporary dance choreography","dance archives memory","dance politics embodiment","dance pedagogy","dance curation festivals","history of theatre directing","theatrical production performance economies","cultural policy performing arts institutions","early modern renaissance theatre","Shakespeare studies","gender theatre performance","European world dramaturgy","documentary verbatim theatre","theatre cinema intermediality","digital scenography site-specific performance","cultural management arts innovation","ancient philosophy drama","modern Greek literature pedagogy","popular theatre revue comedy","Mediterranean cultural history"]
 STRONG = r"\b(theatre|theater|performing arts|dramaturgy|scenography|digital humanities|cultural heritage|cultural and creative|creative industries|digital heritage|arts education|cultural education|cultural participation|creative europe|museums?|heritage institutions)\b"
 def values(m, key):
     v = m.get(key, [])
@@ -211,6 +225,8 @@ def classify(key,title,description):
     if any(re.search(p,title,re.I) for p in TEXT_THEMES.values()) and re.search(r"\b(humanities|cultural heritage|literature|literary|theatre|theater|historical|archives?|translation|corpus linguistics)\b",title,re.I): return "related","Γλωσσική ή υπολογιστική έρευνα συναφής με τις ανθρωπιστικές επιστήμες"
     if any(re.search(p,title,re.I) for p in DANCE_THEMES.values()):
         return "related","Σπουδές χορού, χορογραφία, χορευτική μνήμη, επιμέλεια ή παιδαγωγική"
+    if any(re.search(p,title,re.I) for p in REMAINING_THEMES.values()):
+        return "related","Συνάφεια με ειδικό πεδίο θεατρολογίας, λογοτεχνίας, πολιτιστικής ιστορίας ή διοίκησης"
     if any(re.search(p,title,re.I) for p in PRODUCTION_THEMES.values()):
         return "related","Ιστορία σκηνοθεσίας, θεατρική παραγωγή ή πολιτιστική πολιτική και θεσμοί"
     if any(re.search(p,title,re.I) for p in THEATRE_HISTORY_THEMES.values()): return "related","Ιστορία υποκριτικής, θιάσων, θεατρικού ρεπερτορίου ή συγκριτική θεατρική ιστορία"
@@ -453,6 +469,145 @@ def external_funding(today):
                 "relevance":"related","match_type":"curated_scope","reason":reason,
                 "funding_kind":kind,"call_status":"open","opening_date":"","checked_on":"2026-12-12"}
 
+# Cross-disciplinary possibilities; not individual eligibility determinations.
+EXTRA_SCOPE_TAGS = {
+  "HORIZON-CL2-2027-02-HERITAGE-09-TWO-STAGE": [
+    "Μεσαιωνικό & αναγεννησιακό θέατρο",
+    "Σαιξπηρικές σπουδές & διασκευές",
+    "Φύλο, ετερότητα & αναπαράσταση στο θέατρο",
+    "Παγκόσμια & ευρωπαϊκή δραματολογία",
+    "Θέατρο-ντοκουμέντο & μαρτυρία",
+    "Θέατρο, κινηματογράφος & διαμεσικότητα",
+    "Σκηνογραφία νέων μέσων & site-specific performance",
+    "Στρατηγική διοίκηση & καινοτομία πολιτισμού",
+    "Αρχαία φιλοσοφία & ψυχολογία του δράματος",
+    "Νεοελληνική λογοτεχνία & διδακτική",
+    "Επιθεώρηση, κωμωδία & δημοφιλή θεάματα",
+    "Μεσογειακές σπουδές & πολιτισμικές ανταλλαγές"
+  ],
+  "HORIZON-CL2-2027-01-HERITAGE-08": [
+    "Μεσαιωνικό & αναγεννησιακό θέατρο",
+    "Σκηνογραφία νέων μέσων & site-specific performance",
+    "Επιθεώρηση, κωμωδία & δημοφιλή θεάματα",
+    "Μεσογειακές σπουδές & πολιτισμικές ανταλλαγές"
+  ],
+  "HORIZON-CL2-2027-01-HERITAGE-05": [
+    "Στρατηγική διοίκηση & καινοτομία πολιτισμού"
+  ],
+  "HORIZON-CL2-2027-01-HERITAGE-07": [
+    "Φύλο, ετερότητα & αναπαράσταση στο θέατρο",
+    "Θέατρο-ντοκουμέντο & μαρτυρία"
+  ],
+  "HORIZON-CL2-2027-01-HERITAGE-02": [
+    "Σκηνογραφία νέων μέσων & site-specific performance",
+    "Στρατηγική διοίκηση & καινοτομία πολιτισμού"
+  ],
+  "FRITZ-THYSSEN-PROJECTS-2027": [
+    "Μεσαιωνικό & αναγεννησιακό θέατρο",
+    "Σαιξπηρικές σπουδές & διασκευές",
+    "Φύλο, ετερότητα & αναπαράσταση στο θέατρο",
+    "Παγκόσμια & ευρωπαϊκή δραματολογία",
+    "Θέατρο, κινηματογράφος & διαμεσικότητα",
+    "Αρχαία φιλοσοφία & ψυχολογία του δράματος",
+    "Νεοελληνική λογοτεχνία & διδακτική",
+    "Επιθεώρηση, κωμωδία & δημοφιλή θεάματα",
+    "Μεσογειακές σπουδές & πολιτισμικές ανταλλαγές"
+  ],
+  "COLUMBIA-SNF-PHI-2027": [
+    "Μεσαιωνικό & αναγεννησιακό θέατρο",
+    "Φύλο, ετερότητα & αναπαράσταση στο θέατρο",
+    "Θέατρο-ντοκουμέντο & μαρτυρία",
+    "Σκηνογραφία νέων μέσων & site-specific performance",
+    "Νεοελληνική λογοτεχνία & διδακτική",
+    "Επιθεώρηση, κωμωδία & δημοφιλή θεάματα"
+  ],
+  "KA220-HED-2027": [
+    "Νεοελληνική λογοτεχνία & διδακτική",
+    "Αρχαία φιλοσοφία & ψυχολογία του δράματος",
+    "Στρατηγική διοίκηση & καινοτομία πολιτισμού"
+  ],
+  "LAMDA-COMPARATIVE-2027": [
+    "Μεσαιωνικό & αναγεννησιακό θέατρο",
+    "Σαιξπηρικές σπουδές & διασκευές",
+    "Φύλο, ετερότητα & αναπαράσταση στο θέατρο",
+    "Παγκόσμια & ευρωπαϊκή δραματολογία",
+    "Θέατρο-ντοκουμέντο & μαρτυρία",
+    "Θέατρο, κινηματογράφος & διαμεσικότητα",
+    "Αρχαία φιλοσοφία & ψυχολογία του δράματος",
+    "Επιθεώρηση, κωμωδία & δημοφιλή θεάματα",
+    "Φιλοσοφία & θεωρία του θεάτρου",
+    "Σύγχρονη δραματουργία & τραγικό",
+    "Θεατρική & δημιουργική γραφή",
+    "Αρχαίο δράμα & κλασική πρόσληψη"
+  ],
+  "EASTAP-LISBON-2027": [
+    "Θέατρο-ντοκουμέντο & μαρτυρία",
+    "Φύλο, ετερότητα & αναπαράσταση στο θέατρο",
+    "Φιλοσοφία & θεωρία του θεάτρου"
+  ],
+  "ISTR-LIMINAL-2027": [
+    "Σκηνογραφία νέων μέσων & site-specific performance",
+    "Παγκόσμια & ευρωπαϊκή δραματολογία",
+    "Φύλο, ετερότητα & αναπαράσταση στο θέατρο"
+  ],
+  "THEATRALIA-2027-2": [
+    "Παγκόσμια & ευρωπαϊκή δραματολογία",
+    "Νεοελληνική λογοτεχνία & διδακτική",
+    "Θέατρο, κινηματογράφος & διαμεσικότητα"
+  ],
+  "NCCPR-OULU-2027": [
+    "Στρατηγική διοίκηση & καινοτομία πολιτισμού"
+  ],
+  "CLASSICS-DISCARD-CFP-2027": [
+    "Αρχαία φιλοσοφία & ψυχολογία του δράματος"
+  ],
+  "PRINCETON-SEEGER-2027": [
+    "Νεοελληνική λογοτεχνία & διδακτική",
+    "Επιθεώρηση, κωμωδία & δημοφιλή θεάματα",
+    "Μεσογειακές σπουδές & πολιτισμικές ανταλλαγές"
+  ],
+  "HOUGHTON-THEATRE-2027": [
+    "Μεσαιωνικό & αναγεννησιακό θέατρο",
+    "Σαιξπηρικές σπουδές & διασκευές",
+    "Επιθεώρηση, κωμωδία & δημοφιλή θεάματα"
+  ],
+  "DCAC-2027": [
+    "Σκηνογραφία νέων μέσων & site-specific performance",
+    "Θέατρο, κινηματογράφος & διαμεσικότητα"
+  ],
+  "EVA-LONDON-2027": [
+    "Σκηνογραφία νέων μέσων & site-specific performance",
+    "Θέατρο, κινηματογράφος & διαμεσικότητα"
+  ]
+}
+
+def remaining_calls(today):
+    entries=[
+        ("MSA-FACULTY-2027","Mediterranean Studies Association – Grant for Faculty Research","https://www.mediterraneanstudies.org/download/guidelines-for-annual-grant-for-faculty-research2027.pdf","2027-02-01","Χρηματοδότηση","research","3.000 USD",["Μεσογειακές σπουδές & πολιτισμικές ανταλλαγές","Μεσαιωνικό & αναγεννησιακό θέατρο","Θεατρική ιστορία & κριτική","Θέατρο της διασποράς & μετανάστευση","Νεότερη ευρωπαϊκή & ελληνική ιστορία","Συγκριτική θεατρική ιστορία & πολιτισμική μεταφορά","Αρχαίο δράμα & κλασική πρόσληψη","Ψηφιακά αρχεία & τεκμηρίωση","Νεοελληνικές σπουδές"],"Διακρατική και διεπιστημονική έρευνα με ουσιαστικό αντικείμενο τη Μεσόγειο. Για διδάσκοντες ανθρωπιστικών επιστημών, τεχνών και κοινωνικών επιστημών. Απαιτείται ενεργή ιδιότητα μέλους MSA, σχέδιο εργασίας και προϋπολογισμός."),
+        ("BSA-SMALL-2027","British Shakespeare Association – Small Grants Fund","https://www.britishshakespeare.ws/bsa-small-grants-fund-2/","2027-03-31","Χρηματοδότηση","project","Έως 500 GBP",["Μεσαιωνικό & αναγεννησιακό θέατρο","Σαιξπηρικές σπουδές & διασκευές","Φύλο, ετερότητα & αναπαράσταση στο θέατρο","Θέατρο, κινηματογράφος & διαμεσικότητα","Ψηφιακά αρχεία & τεκμηρίωση","Θεατρική μετάφραση & δραματουργία","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών"],"Μικτή χρηματοδότηση έρευνας ή εκδήλωσης σχετικής με τον Σαίξπηρ. Απαιτείται ενεργή συνδρομή BSA. Μία αίτηση ανά κύκλο και δύο έτη από προηγούμενη ενίσχυση."),
+        ("FOLGER-LONG-2027","Folger Institute – Long-term Scholarly Fellowships 2027–28","https://www.folger.edu/research/the-folger-institute/fellowships/apply-for-a-fellowship/long-term-fellowships/","2026-12-15","Υποτροφία","","35.000 USD / 5 μήνες ή 70.000 USD / 9 μήνες",["Μεσαιωνικό & αναγεννησιακό θέατρο","Σαιξπηρικές σπουδές & διασκευές","Ιστορία βιβλίου & εκδόσεων","Ψηφιακά αρχεία & τεκμηρίωση","Συγκριτική λογοτεχνία & σημειωτική","Ιστορία ιδεών & διανόησης"],"Έρευνα πρώιμης νεότερης εποχής με σύνδεση προς τις συλλογές Folger. Ελέγξτε τους όρους τίτλου σπουδών, διαμονής και πλήρους απασχόλησης."),
+        ("FOLGER-SHORT-2027","Folger Institute – Short-term Scholarly Fellowships 2027–28","https://www.folger.edu/research/the-folger-institute/fellowships/apply-for-a-fellowship/short-term-fellowships/","2027-01-15","Υποτροφία","","",["Μεσαιωνικό & αναγεννησιακό θέατρο","Σαιξπηρικές σπουδές & διασκευές","Ιστορία βιβλίου & εκδόσεων","Ψηφιακά αρχεία & τεκμηρίωση","Συγκριτική λογοτεχνία & σημειωτική"],"Βραχεία ερευνητική φιλοξενία σε συναφή πεδία και συλλογές Folger. Ελέγξτε όρους επιλεξιμότητας, διάρκειας και χρηματοδότησης στην επίσημη σελίδα."),
+        ("BSA-CFP-2027","Sounding Shakespeare: Voice, Music, Sound, Silence","https://www.britishshakespeare.ws/conference/","2027-01-25","Call for Papers","","",["Μεσαιωνικό & αναγεννησιακό θέατρο","Σαιξπηρικές σπουδές & διασκευές","Φύλο, ετερότητα & αναπαράσταση στο θέατρο","Θέατρο, κινηματογράφος & διαμεσικότητα","Θεατρική μετάφραση & δραματουργία","Υποκριτική & σκηνοθεσία"],"University of Leeds, 21–24/7/2027. Φωνή, σιωπή, μουσική, κινηματογραφικές διασκευές και ψηφιακές παραστάσεις. Η προθεσμία αφορά τον δεύτερο κύκλο προτάσεων."),
+        ("THEATRICAL-VOICE-2027","Theatrical Voice Research Centre Conference 2027","https://www.surrey.ac.uk/news/theatrical-voice-research-centre-conference-2027-call-papers","2027-01-15","Call for Papers","","",["Φύλο, ετερότητα & αναπαράσταση στο θέατρο","Θέατρο, κινηματογράφος & διαμεσικότητα","Επιθεώρηση, κωμωδία & δημοφιλή θεάματα","Υποκριτική & σκηνοθεσία","Αρχαίο δράμα & κλασική πρόσληψη","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών"],"Newcastle University, 3–5/6/2027. Θεατρική φωνή και παραστασιακή έρευνα. Ελέγξτε τους ειδικούς όρους υποβολής."),
+        ("USF-MEDIEVAL-2027","The Medieval Reception of Greek Antiquity","https://classicalstudies.org/scs-news/cfp-medieval-reception-greek-antiquity","2027-01-05","Call for Papers","","",["Μεσαιωνικό & αναγεννησιακό θέατρο","Αρχαία φιλοσοφία & ψυχολογία του δράματος","Αρχαίο δράμα & κλασική πρόσληψη","Θεατρική μετάφραση & δραματουργία"],"University of South Florida, 22–24/4/2027. Μεσαιωνική πρόσληψη αρχαίας ελληνικής γραμματείας. Ανώνυμη περίληψη 200–250 λέξεων. Συναφές με το θέατρο μόνο εφόσον η πρόταση αφορά τη μεσαιωνική πρόσληψη."),
+    ]
+    for id,title,url,deadline,category,kind,amount,themes,reason in entries:
+        if deadline<today.isoformat(): continue
+        item={"id":id,"title":title,"url":url,"deadline":deadline,"deadlines":[deadline],
+              "programme":"Διεθνείς ευκαιρίες","source":"Επίσημος φορέας","category":category,
+              "themes":themes,"status":"editorial","relevance":"related","match_type":"curated_scope",
+              "reason":reason,"call_status":"open","opening_date":"","checked_on":"2026-12-12"}
+        if kind: item["funding_kind"]=kind
+        if amount: item["funding_amount"]=amount
+        yield item
+
+def extend_scope(item):
+    additional=EXTRA_SCOPE_TAGS.get(item["id"].upper(),[])
+    if additional:
+        item["themes"]=list(dict.fromkeys(item["themes"]+additional))
+        item["match_type"]="curated_scope"
+    return item
+
 def main():
     today=dt.datetime.now(ZoneInfo("Europe/Athens")).date()
     records={}; failures=[]; successful=0; truncated=[]
@@ -474,14 +629,14 @@ def main():
     # Dated editorial entry, expires automatically; not presented as a theatre-only call.
     if today <= dt.date(2027,3,9):
         records["KA220-HED-2027"]={"id":"KA220-HED-2027","title":"Erasmus+ 2027 – Συμπράξεις συνεργασίας στην ανώτατη εκπαίδευση (KA220-HED)","url":"https://erasmus-plus.ec.europa.eu/programme-guide/part-b/key-action-2/cooperation-partnerships","deadline":"2027-03-09","deadlines":["2027-03-09"],"source":"Ευρωπαϊκή Επιτροπή · Erasmus+","category":"Χρηματοδότηση","programme":"Erasmus+","themes":[EDU_TAG,"Εκπαίδευση & τέχνες","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών"],"status":"editorial","match_type":"general","relevance":"general","reason":"Οριζόντια εκπαιδευτική χρηματοδότηση· δυνατότητα πρότασης για ψηφιακή θεατρική παιδαγωγική με διεθνείς εταίρους. Όχι ειδική πρόσκληση θεάτρου. Προθεσμία 12:00 Βρυξελλών.","call_status":"open","opening_date":"","checked_on":"2026-12-12"}
-    for item in [*editorial_calls(today),*performance_calls(today),*classics_calls(today),*drama_education_calls(today),*visual_calls(today),*philosophy_calls(today),*history_calls(today),*text_research_calls(today),*technology_calls(today),*theatre_history_calls(today),*dance_calls(today),*production_calls(today),*external_funding(today)]:
+    for item in [*editorial_calls(today),*performance_calls(today),*classics_calls(today),*drama_education_calls(today),*visual_calls(today),*philosophy_calls(today),*history_calls(today),*text_research_calls(today),*technology_calls(today),*theatre_history_calls(today),*dance_calls(today),*production_calls(today),*external_funding(today),*remaining_calls(today)]:
         if item["id"] not in records: records[item["id"]]=item
     # Retain registry status/dates when available, enrich by exact topic code.
     existing={k.upper() for k in records}
     for item in reviewed_funding(today):
         if item["id"].upper() not in existing:
             records[item["id"]]=item
-    records={k:funding_enrich(v) for k,v in records.items()}
+    records={k:extend_scope(funding_enrich(v)) for k,v in records.items()}
     output={"updated_on":today.isoformat(),"partial":bool(failures or truncated),"failed_queries":failures,"capped_queries":truncated,"items":sorted(records.values(),key=lambda x:(x["deadline"],x["title"]))}
     (ROOT/"opportunities.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"{len(records)} candidate grants; successful queries: {successful}/{len(QUERIES)}")
