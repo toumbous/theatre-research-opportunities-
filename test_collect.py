@@ -171,6 +171,9 @@ class NormaliseTests(unittest.TestCase):
         self.assertNotIn("ASHPC-2027",{x["id"] for x in technology_calls(dt.date(2026,12,21))})
         self.assertEqual(list(technology_calls(dt.date(2027,2,5))),[])
         self.assertIsNone(classify("HORIZON-TEST-02","Generic HPC hardware",""))
+        self.row["metadata"]["title"]=["Research software engineering for humanities"]
+        self.assertIn("Research Software Engineering",normalise(self.row,self.today)["themes"])
+        self.assertIsNone(classify("HORIZON-TEST-02","AI agents for industrial logistics",""))
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
