@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich, external_funding, remaining_calls, extend_scope, REMAINING_THEMES, collect_queries, MAX_QUERY_WORKERS
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich, external_funding, remaining_calls, extend_scope, REMAINING_THEMES, collect_queries, MAX_QUERY_WORKERS, opportunity_types
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -303,6 +303,22 @@ class NormaliseTests(unittest.TestCase):
         self.assertEqual(successful,1)
         self.assertEqual(capped,["large"])
         self.assertFalse(failures)
+    def test_opportunity_types_distinguish_research_conference_publication(self):
+        self.assertEqual(opportunity_types({"id":"HORIZON-TEST","category":"Χρηματοδότηση","funding_kind":"research"}),["research"])
+        self.assertEqual(opportunity_types({"id":"HORIZON-TEST","category":"Χρηματοδότηση"}),["unclassified"])
+        self.assertEqual(opportunity_types({"id":"BSA-SMALL-2027","category":"Χρηματοδότηση","funding_kind":"project"}),["project"])
+        self.assertEqual(opportunity_types({"id":"ATR-CFP-2027","category":"Call for Papers"}),["publication"])
+        self.assertEqual(opportunity_types({"id":"LAMDA-COMPARATIVE-2027","category":"Call for Papers"}),["conference"])
+        self.assertEqual(opportunity_types({"id":"CCLS-2027","category":"Call for Papers"}),["conference","publication"])
+        self.assertEqual(opportunity_types({"id":"NEW-UNKNOWN","category":"Call for Papers"}),["cfp_review"])
+
+    def test_all_existing_editorial_cfps_have_a_type(self):
+        today=dt.date(2026,12,12)
+        items=[x for fn in (editorial_calls,performance_calls,classics_calls,drama_education_calls,visual_calls,philosophy_calls,history_calls,text_research_calls,technology_calls,theatre_history_calls,dance_calls,production_calls,external_funding,remaining_calls) for x in fn(today)]
+        for x in items:
+            if x["category"]=="Call for Papers":
+                self.assertNotEqual(opportunity_types(x),["cfp_review"],x["id"])
+
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
