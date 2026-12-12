@@ -61,6 +61,37 @@ jobs:
           assert(html.includes("readLocal('degree-filter').includes('no-phd')"));
           assert(html.includes('degreeEligible(x,noPhd)'));
           JS
+      - name: Validate embedded CMS mode and resize bridge
+        run: |
+          node <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict'),vm=require('node:vm');
+          const html=fs.readFileSync('index.html','utf8');
+          assert(!html.includes('technology-profile'));
+          assert(html.includes('Ψηφιακές ανθρωπιστικές επιστήμες & τεχνολογία'));
+          assert(html.includes('html.hub-embedded main>header{display:none}'));
+          const scripts=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m=>m[1]);
+          const init=scripts.find(s=>s.includes('location.pathname'));
+          for(const [path,framed,expected] of [['/hub/embed.html',true,true],['/hub/index.html',true,false],['/hub/embed.html',false,false]]){
+            let added=false;const w={};w.parent=framed?{}:w;
+            vm.runInNewContext(init,{window:w,location:{pathname:path},document:{documentElement:{classList:{add(){added=true}}}}});
+            assert.equal(added,expected);
+          }
+          const bridge=html.slice(html.indexOf('(function setupEmbedSizing(){'),html.indexOf('</script></html>'));
+          let height=700,observe;const messages=[],handlers={},queue=[];
+          const parent={postMessage:(data,origin)=>messages.push({data,origin})};
+          const win={parent,addEventListener:(type,fn)=>handlers[type]=fn};
+          vm.runInNewContext(bridge,{window:win,document:{documentElement:{classList:{contains:()=>true}},querySelector:()=>({getBoundingClientRect:()=>({height})})},ResizeObserver:class{constructor(fn){observe=fn}observe(){}},requestAnimationFrame:fn=>queue.push(fn)});
+          const measure={type:'theatre-research-hub:measure'};
+          const flush=()=>{while(queue.length)queue.shift()()};
+          handlers.message({source:parent,origin:'https://example.com',data:measure});flush();
+          assert(!messages.some(m=>m.data.type==='theatre-research-hub:resize'));
+          handlers.message({source:{},origin:'https://www.theatre.uoa.gr',data:measure});flush();
+          assert(!messages.some(m=>m.data.type==='theatre-research-hub:resize'));
+          handlers.message({source:parent,origin:'https://www.theatre.uoa.gr',data:measure});flush();
+          assert.equal(messages.at(-1).data.height,702);
+          height=350;observe();flush();assert.equal(messages.at(-1).data.height,352);
+          const count=messages.length;observe();flush();assert.equal(messages.length,count);
+          JS
       - name: Smoke test live solo sources
         run: |
           python - <<'PY'
