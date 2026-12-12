@@ -24,7 +24,7 @@ class FeedTests(unittest.TestCase):
         self.assertNotIn("deadline_hint",found[0])
         self.assertEqual(found[0]["kind"],"publication_support")
     def test_national_catalogue_targeting(self):
-        self.assertEqual(len(NATIONAL_CATALOGUES),6)
+        self.assertEqual(len(NATIONAL_CATALOGUES),7)
         self.assertIsNone(national_scope("Υποτροφίες για προπτυχιακούς φοιτητές","ΥΠΑΙΘΑ · Υποτροφίες"))
         self.assertEqual(national_scope("Υποτροφίες για ερευνητές","ΥΠΑΙΘΑ · Υποτροφίες"),"fellowship")
         self.assertEqual(national_scope("Σχεδιασμός επιμορφωτικού προγράμματος","ΥΠΑΙΘΑ · ΤΠΑ"),"review")

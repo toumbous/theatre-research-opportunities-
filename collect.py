@@ -518,6 +518,24 @@ def production_calls(today):
         if deadline<today.isoformat(): continue
         yield {"id":id,"title":title,"url":url,"deadline":deadline,"deadlines":[deadline],"programme":programme,"source":programme,"category":category,"themes":themes,"status":"editorial","match_type":"title","relevance":"related","reason":reason,"call_status":"open","opening_date":"","checked_on":"2026-12-12"}
 
+def attica_research_calls(today):
+    # Official GSRI / OPSKE notice, verified 2026-12-12.
+    if today.isoformat() < "2026-10-06" or today.isoformat() >= "2027-01-28":
+        return
+    yield {
+        "id":"ATT130-2027", "title":"Συμπράξεις Έρευνας και Καινοτομίας στην Αττική (ΑΤΤ130)",
+        "url":"https://opske.gr/el/call/sympraxeis-ereynas-kai-kainotomias-stin-attiki",
+        "deadline":"2027-01-28","deadlines":["2027-01-28"],
+        "source":"ΓΓΕΚ · ΟΠΣΚΕ","programme":"ΕΣΠΑ · Αττική 2021–2027",
+        "category":"Χρηματοδότηση","funding_kind":"research",
+        "funding_amount":"Έως 400.000 € συνολικός προϋπολογισμός έργου",
+        "themes":["Ψηφιακές ανθρωπιστικές επιστήμες","Research Software Engineering","AI agents & τεχνητή νοημοσύνη στην έρευνα","VR/AR, WebXR & immersive πολιτισμός","Διαδραστικά μέσα & ψηφιακά παιχνίδια","Στρατηγική διοίκηση & καινοτομία πολιτισμού"],
+        "status":"editorial","relevance":"related","match_type":"curated_scope",
+        "reason":"Βιομηχανική έρευνα και πειραματική ανάπτυξη, μεταξύ άλλων στις ψηφιακές τεχνολογίες RIS3 Αττικής. Πολιτιστικές εφαρμογές μόνο εφόσον καλύπτουν συγκεκριμένη επιλέξιμη προτεραιότητα. Διάρκεια 36 μήνες. Συνολική δημόσια δαπάνη δράσης 17 εκατ. €.",
+        "applicant_note":"Απαιτείται σύμπραξη επιχείρησης και ερευνητικού οργανισμού, με επιχειρήσεις τουλάχιστον στο 40% του προϋπολογισμού και υλοποίηση στην Αττική. Όχι ατομικό grant. Προθεσμία 28/01/2027 15:00 Ελλάδας. Ελέγξτε την πλήρη πρόσκληση και τυχόν τροποποιήσεις.",
+        "call_status":"open","opening_date":"2026-10-06","checked_on":"2026-12-12"
+    }
+
 def external_funding(today):
     entries=[
         ("FRITZ-THYSSEN-PROJECTS-2027","Fritz Thyssen Foundation – Support of Research Projects","https://www.fritz-thyssen-stiftung.de/en/funding/types-of-support/support-of-projects/","2027-02-01","research",["Ιστορία βιβλίου & εκδόσεων","Ιστορία ιδεών & διανόησης","Νεότερη ευρωπαϊκή & ελληνική ιστορία","Σύγχρονη φιλοσοφία & αισθητική","Φιλοσοφία & θεωρία του θεάτρου","Αρχαίο δράμα & κλασική πρόσληψη","Συγκριτική θεατρική ιστορία & πολιτισμική μεταφορά","Ιστορία υποκριτικής & βιογραφίες ηθοποιών","Ιστορία θεατρικών θιάσων & ρεπερτορίου","Ιστορία & θεωρία του χορού","Μεταφρασεολογία & τεχνολογία μετάφρασης","Συγκριτική λογοτεχνία & σημειωτική","Υπολογιστική ανάλυση κειμένων & σωμάτων κειμένων","Θεατρική ιστορία & κριτική","Ψηφιακές λογοτεχνικές σπουδές","Ανθρωπιστικές επιστήμες"],"Ερευνητικά έργα περιορισμένης διάρκειας σε ιστορία, γλώσσα και πολιτισμό ή κοινωνικές επιστήμες. Απαιτείται ουσιαστική σύνδεση με το γερμανικό ερευνητικό σύστημα μέσω ερευνητών, ιδρυμάτων ή του αντικειμένου. Δεκτοί ερευνητές ξένων πανεπιστημίων υπό τους όρους του ιδρύματος. Προϋπολογισμός βάσει τεκμηριωμένων δαπανών προσωπικού, ταξιδιών και υλικών· όχι ενιαίο ποσό. Η ημερομηνία αφορά τον επόμενο κύκλο αιτήσεων."),
@@ -918,7 +936,7 @@ def main():
     # Dated editorial entry, expires automatically; not presented as a theatre-only call.
     if today <= dt.date(2027,3,9):
         records["KA220-HED-2027"]={"id":"KA220-HED-2027","title":"Erasmus+ 2027 – Συμπράξεις συνεργασίας στην ανώτατη εκπαίδευση (KA220-HED)","url":"https://erasmus-plus.ec.europa.eu/programme-guide/part-b/key-action-2/cooperation-partnerships","deadline":"2027-03-09","deadlines":["2027-03-09"],"source":"Ευρωπαϊκή Επιτροπή · Erasmus+","category":"Χρηματοδότηση","programme":"Erasmus+","themes":[EDU_TAG,"Εκπαίδευση & τέχνες","Θεατρική παιδαγωγική & επιμόρφωση εκπαιδευτικών"],"status":"editorial","match_type":"general","relevance":"general","reason":"Οριζόντια εκπαιδευτική χρηματοδότηση· δυνατότητα πρότασης για ψηφιακή θεατρική παιδαγωγική με διεθνείς εταίρους. Όχι ειδική πρόσκληση θεάτρου. Προθεσμία 12:00 Βρυξελλών.","call_status":"open","opening_date":"","checked_on":"2026-12-12"}
-    for item in [*editorial_calls(today),*performance_calls(today),*classics_calls(today),*drama_education_calls(today),*visual_calls(today),*philosophy_calls(today),*history_calls(today),*text_research_calls(today),*technology_calls(today),*theatre_history_calls(today),*dance_calls(today),*production_calls(today),*external_funding(today),*remaining_calls(today)]:
+    for item in [*editorial_calls(today),*performance_calls(today),*classics_calls(today),*drama_education_calls(today),*visual_calls(today),*philosophy_calls(today),*history_calls(today),*text_research_calls(today),*technology_calls(today),*theatre_history_calls(today),*dance_calls(today),*production_calls(today),*external_funding(today),*remaining_calls(today),*attica_research_calls(today)]:
         if item["id"] not in records: records[item["id"]]=item
     # Retain registry status/dates when available, enrich by exact topic code.
     existing={k.upper() for k in records}
