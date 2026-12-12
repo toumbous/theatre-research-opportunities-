@@ -1,0 +1,31 @@
+name: Solo scout validation
+on:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -v
+      - name: Validate frontend syntax
+        run: |
+          python -c "from pathlib import Path; import re; s=Path('index.html').read_text(); Path('/tmp/hub.js').write_text('\n'.join(re.findall(r'<script>(.*?)</script>',s,re.S)))"
+          node --check /tmp/hub.js
+      - name: Smoke test live solo sources
+        run: |
+          python - <<'PY'
+          from solo_scout import discover_solo
+          from datetime import date
+          import json
+          result = discover_solo(date.today())
+          print(json.dumps(result, ensure_ascii=False, indent=2))
+          assert len(result["sources"]) >= 6
+          assert any(s["status"] != "unavailable" for s in result["sources"]), "No source reachable"
+          PY
