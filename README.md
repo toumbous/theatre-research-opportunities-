@@ -19,3 +19,45 @@ The personal view includes an optional individual-project filter shared across a
 
 ### Personal degree eligibility filter
 The optional `Χωρίς απαίτηση διδακτορικού` checkbox applies only to the personal view and is saved locally in the browser, off by default. It excludes unreviewed calls and only admits specific call editions whose official terms have been manually reviewed, with evidence links and review date. The filter does not guarantee other eligibility requirements. A changed deadline/edition needs fresh review; new calls are not automatically certified. The public catalogue and other users' defaults are unchanged.
+
+
+### TYPO3 integration (responsive iframe)
+Use the approved HTML content element on the department website. The embedded version removes its own heading only when framed; the standalone page retains the heading. The technology interests remain in the shared thematic selector rather than a separate home shortcut.
+
+~~~html
+<style>
+.research-hub-frame{display:block;width:100%;height:85vh;min-height:600px;border:0;background:#fff}
+.research-hub-external{text-align:right;margin:0 0 12px;font-size:14px}
+.research-hub-external a{color:#702c3c;font-weight:600}
+</style>
+<div class="research-hub-external">
+  <a href="https://toumbous.github.io/theatre-research-opportunities-/" target="_blank" rel="noopener noreferrer">Άνοιγμα σε πλήρη οθόνη ↗</a>
+</div>
+<iframe id="research-hub-frame" class="research-hub-frame"
+  src="https://toumbous.github.io/theatre-research-opportunities-/embed.html"
+  title="Ερευνητικές και Ακαδημαϊκές Ευκαιρίες"
+  loading="lazy" referrerpolicy="no-referrer"
+  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox">
+</iframe>
+<script>
+(function(){
+  const frame=document.getElementById('research-hub-frame');
+  const origin=new URL(frame.src).origin;
+  function requestHeight(){
+    frame.contentWindow.postMessage({type:'theatre-research-hub:measure'},origin);
+  }
+  window.addEventListener('message',function(event){
+    if(event.origin!==origin||event.source!==frame.contentWindow)return;
+    const data=event.data;
+    if(data?.type==='theatre-research-hub:ready'){requestHeight();return;}
+    if(data?.type!=='theatre-research-hub:resize'||!Number.isFinite(data.height)||data.height<1||data.height>100000)return;
+    frame.style.minHeight='0';
+    frame.style.height=Math.ceil(data.height)+'px';
+  });
+  frame.addEventListener('load',requestHeight);
+  requestHeight();
+})();
+</script>
+~~~
+
+The resize handshake is limited to the exact department origins https://www.theatre.uoa.gr and https://theatre.uoa.gr. The host checks both sender origin and frame identity. Only content height is communicated. If the CMS strips scripts or blocks cross-origin framing, the static-height iframe (or standalone link) is the fallback; request the appropriate institutional approval/configuration. Test on the actual CMS page, particularly on mobile. No server/API credentials are required.
