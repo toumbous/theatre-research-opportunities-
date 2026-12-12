@@ -120,7 +120,7 @@ THEMES = {**SOCIAL_THEMES,**PERFORMANCE_THEMES,**CLASSICS_THEMES,**DRAMA_EDU_THE
     "Ψηφιακές ανθρωπιστικές επιστήμες": r"\b(digital humanities|digital heritage|digital cultural|virtual museums?|immersive cultural|digitisation|digitization)\b",
     "Εκπαίδευση & τέχνες": r"\b(arts education|cultural education|creative education|theatre education|theater education)\b",
 }
-QUERIES = ["theatre","performing arts","cultural heritage","cultural and creative","humanities","digital heritage","arts education","creative europe","culture","digital humanities","Marie Sklodowska Curie","HORIZON-CL2","HORIZON-ERC","ERC","HORIZON-MSCA","HORIZON-INFRA","HORIZON-WIDERA","HORIZON-CL4 virtual worlds","HORIZON-CL2-2027-01-HERITAGE","HORIZON-CL2-2027-02-HERITAGE","performing arts cultural and creative industries","theatre education digital","drama pedagogy","digital pedagogy arts education","immersive learning","ERASMUS-EDU digital education","applied theatre","community theatre","diaspora theatre","arts-based research","modern Greek studies","theatre sociology","CERV-2026-CITIZENS-REM-HISTMIGRATION","ERASMUS-JMO-HEI-TCH-RSCH-MODULE","actor training","Stanislavski","performance studies ancient drama","practice as research performing arts","theatre social inclusion","theatre mental health disability","artistic residencies","ancient Greek drama","classical reception","theatre translation","theatre criticism","theatre semiotics","digital cultural heritage archives","creative writing theatre pedagogy","drama language learning","arts based curriculum","theatre for young audiences","ERASMUS-EDU-2027-PEX-TEACH-ACA","scenography costume design","theatre architecture performance space","theatre visual arts","political theatre spectacle","performing arts collections museum education","performance philosophy","theatre theory contemporary dramaturgy","Deleuze theatre","ecodramaturgy environmental humanities","posthumanism performing arts","biopolitics theatre","book history publishing history","intellectual history circulation of ideas","modern European cultural history","colonial history archives","history of political ideologies","Greek Revolution philhellenism","computational literary studies","corpus linguistics humanities","translation studies","language technology cultural heritage","comparative literature semiotics","digital humanities research infrastructures","research software humanities","scientific computing research infrastructure humanities","research workflow automation","AI agents cultural heritage","virtual reality performing arts","computer animation cultural heritage","interactive storytelling serious games","history of acting theatre","theatre company history repertoire","comparative theatre historiography","dance studies dance history","contemporary dance choreography","dance archives memory","dance politics embodiment","dance pedagogy","dance curation festivals","history of theatre directing","theatrical production performance economies","cultural policy performing arts institutions","early modern renaissance theatre","Shakespeare studies","gender theatre performance","European world dramaturgy","documentary verbatim theatre","theatre cinema intermediality","digital scenography site-specific performance","cultural management arts innovation","ancient philosophy drama","modern Greek literature pedagogy","popular theatre revue comedy","Mediterranean cultural history"]
+QUERIES = ["theatre","performing arts","cultural heritage","cultural and creative","humanities","digital heritage","arts education","creative europe","culture","digital humanities","Marie Sklodowska Curie","HORIZON-CL2","HORIZON-ERC","ERC","HORIZON-MSCA","HORIZON-INFRA","HORIZON-WIDERA","HORIZON-CL4 virtual worlds","HORIZON-CL2-2027-01-HERITAGE","HORIZON-CL2-2027-02-HERITAGE","performing arts cultural and creative industries","theatre education digital","drama pedagogy","digital pedagogy arts education","immersive learning","ERASMUS-EDU digital education","applied theatre","community theatre","diaspora theatre","arts-based research","modern Greek studies","theatre sociology","CERV-2026-CITIZENS-REM-HISTMIGRATION","ERASMUS-JMO-HEI-TCH-RSCH-MODULE","actor training","Stanislavski","performance studies ancient drama","practice as research performing arts","theatre social inclusion","theatre mental health disability","artistic residencies","ancient Greek drama","classical reception","theatre translation","theatre criticism","theatre semiotics","digital cultural heritage archives","creative writing theatre pedagogy","drama language learning","arts based curriculum","theatre for young audiences","ERASMUS-EDU-2027-PEX-TEACH-ACA","scenography costume design","theatre architecture performance space","theatre visual arts","political theatre spectacle","performing arts collections museum education","performance philosophy","theatre theory contemporary dramaturgy","Deleuze theatre","ecodramaturgy environmental humanities","posthumanism performing arts","biopolitics theatre","book history publishing history","intellectual history circulation of ideas","modern European cultural history","colonial history archives","history of political ideologies","Greek Revolution philhellenism","computational literary studies","corpus linguistics humanities","translation studies","language technology cultural heritage","comparative literature semiotics","digital humanities research infrastructures","research software humanities","scientific computing research infrastructure humanities","research workflow automation","AI agents cultural heritage","virtual reality performing arts","computer animation cultural heritage","interactive storytelling serious games","history of acting theatre","theatre company history repertoire","comparative theatre historiography","dance studies dance history","contemporary dance choreography","dance archives memory","dance politics embodiment","dance pedagogy","dance curation festivals","history of theatre directing","theatrical production performance economies","cultural policy performing arts institutions","early modern renaissance theatre","Shakespeare studies","gender theatre performance","European world dramaturgy","documentary verbatim theatre","theatre cinema intermediality","digital scenography site-specific performance","cultural management arts innovation","ancient philosophy drama","modern Greek literature pedagogy","popular theatre revue comedy","Mediterranean cultural history","research software engineering","open source scientific software","European Open Science Cloud","EOSC Federation","HORIZON-INFRA EOSC","EuroHPC AI Factories software","HORIZON-JU-EUROHPC","scientific workflow orchestration","HORIZON-RAISE AI in science","open source cloud infrastructure","virtual worlds XR","HORIZON-CL4 AI agents"]
 STRONG = r"\b(theatre|theater|performing arts|dramaturgy|scenography|digital humanities|cultural heritage|cultural and creative|creative industries|digital heritage|arts education|cultural education|cultural participation|creative europe|museums?|heritage institutions)\b"
 def values(m, key):
     v = m.get(key, [])
@@ -256,6 +256,11 @@ def classify(key,title,description):
         return "review","Πιθανή συνάφεια από περιγραφή: "+ " ".join(context.split())[:220]
     return None
 
+def technical_match(key,title):
+    if not key.startswith(("HORIZON-INFRA-","HORIZON-CL4-","HORIZON-JU-EUROHPC-","HORIZON-RAISE-","DIGITAL-")): return []
+    if re.search(r"\b(healthcare|clinical|medical|patients?|agriculture|biodiversity|batteries|semiconductors?|photovoltaics?|defen[cs]e|weapons?|spacecraft|telco edge cloud)\b",title,re.I): return []
+    return [label for label,pattern in TECH_THEMES.items() if re.search(pattern,title,re.I)] or (["Cloud, HPC & ερευνητικές υποδομές","Research Software Engineering"] if re.search(r"\b(EOSC|European Open Science Cloud|AI Factories|EuroHPC)\b",title,re.I) else [])
+
 def normalise(row, today):
     m = row.get("metadata", {})
     if not isinstance(m, dict): return None
@@ -272,7 +277,14 @@ def normalise(row, today):
     description = " ".join(first(m, k) for k in ("descriptionByte", "description", "summary", "keywords"))
     description = html.unescape(re.sub(r"<[^>]*>", " ", description))
     classification = classify(key,title,description)
-    if not classification: return None
+    technical_only=False
+    if not classification or classification[0]=="review":
+        tech=technical_match(key,title)
+        if tech:
+            tags=tech
+            classification=("related","Τεχνολογική ερευνητική πρόσκληση· όχι ειδικά για θέατρο. Ελέγξτε αντικείμενο και επιλεξιμότητα.")
+            technical_only=True
+        elif not classification: return None
     relevance, reason = classification
     match_type = "general" if relevance == "general" else ("description" if relevance == "review" else "title")
     if not tags:
@@ -308,6 +320,7 @@ def normalise(row, today):
         item["funding_kind"]="research"
     elif re.search(r"\b(HORIZON-(?:IA|CSA)|Innovation Actions?|Coordination and Support Actions?)\b",action,re.I):
         item["funding_kind"]="project"
+    if technical_only: item["technical_only"]=True
     return funding_enrich(item)
 
 # Six independent queries may be in flight, with one shared request-start
@@ -688,7 +701,7 @@ def collect_queries(terms, today, searcher=search, workers=MAX_QUERY_WORKERS):
 
 # Explicit editorial distinction: a CFP is not necessarily a journal call.
 # A conference with proceedings alone stays a conference.
-PAPER_TYPES = {
+PAPER_TYPES = {"MMVE-2027": ["conference"],
   "ATR-CFP-2027": [
     "publication"
   ],
@@ -817,6 +830,85 @@ def opportunity_types(item):
     if category in ("Καλλιτεχνική φιλοξενία","Καλλιτεχνική κινητικότητα","Καλλιτεχνική παραγωγή"): return ["artistic"]
     return ["other"]
 
+def additional_technology_calls(today):
+    entries=[
+    [
+        "NLNET-RESTACK-2027",
+        "NLnet Restack – Open Internet Stack",
+        "https://nlnet.nl/restack/",
+        "2027-01-03",
+        "NLnet",
+        "Χρηματοδότηση",
+        "research",
+        "5.000–50.000 €",
+        [
+            "Research Software Engineering",
+            "Cloud, HPC & ερευνητικές υποδομές",
+            "DevOps & αυτοματοποίηση έρευνας"
+        ],
+        "Ανοικτές τεχνολογικές υποδομές, ασφάλεια, αναπαραγωγιμότητα και αυτοματοποίηση εγκατάστασης. Υποχρεωτική ανοικτή άδεια. Τα συνηθισμένα GenAI projects δεν εμπίπτουν στο αντικείμενο.",
+        "Ελέγξτε τους όρους επιλεξιμότητας και τη συμβατότητα με την ιδιότητα ΕΤΕΠ/ΕΚΠΑ. Προθεσμία 12:00 CET."
+    ],
+    [
+        "EOSC-GRAVITY-2-2027",
+        "EOSC Gravity – Inter-project Grants, call 2",
+        "https://eosc.eu/news/second-call-for-inter-project-proposals-under-eosc-gravity-now-open",
+        "2027-02-01",
+        "EOSC Gravity",
+        "Χρηματοδότηση",
+        "project",
+        "Έως 50.000 € ανά έργο",
+        [
+            "Research Software Engineering",
+            "Cloud, HPC & ερευνητικές υποδομές",
+            "DevOps & αυτοματοποίηση έρευνας"
+        ],
+        "Ερευνητικές εφαρμογές πολλαπλών κόμβων της EOSC Federation. Έξι μήνες υλοποίησης.",
+        "Απαιτείται γραπτή υποστήριξη από τους υπάρχοντες κόμβους EOSC που συμμετέχουν. Προθεσμία 14:00 CET."
+    ],
+    [
+        "HORIZON-JU-EUROHPC-2026-AIFSW-15",
+        "Development of the Artificial Intelligence Factories software stack",
+        "https://www.eurohpc-ju.europa.eu/development-artificial-intelligence-factories-software-stack_en",
+        "2027-04-06",
+        "EuroHPC JU",
+        "Χρηματοδότηση",
+        "project",
+        "",
+        [
+            "Research Software Engineering",
+            "Cloud, HPC & ερευνητικές υποδομές",
+            "DevOps & αυτοματοποίηση έρευνας",
+            "AI agents & τεχνητή νοημοσύνη στην έρευνα"
+        ],
+        "Ευρωπαϊκή πλατφόρμα λογισμικού AI Factories: provisioning, orchestration, MLOps, agentic workflows, ασφάλεια και ανοικτός κώδικας.",
+        "Μεγάλης κλίμακας θεσμικό έργο. Εξετάστε συμμετοχή ως τεχνικός ερευνητικός συνεργάτης σε κατάλληλη κοινοπραξία· όχι ατομικό grant. Προθεσμία 17:00 CEST."
+    ],
+    [
+        "MMVE-2027",
+        "MMVE 2027 – Immersive Mixed and Virtual Environment Systems",
+        "https://mmve-workshop.org/2027/index.html",
+        "2027-01-11",
+        "ACM MMSys workshop",
+        "Call for Papers",
+        "",
+        "",
+        [
+            "VR/AR, WebXR & immersive πολιτισμός",
+            "Computer Graphics & animation",
+            "Διαδραστικά μέσα & ψηφιακά παιχνίδια"
+        ],
+        "Ερευνητικές εργασίες για immersive media, αξιολόγηση απόδοσης, προσβασιμότητα και εφαρμογές XR. Γάνδη, 30 Μαρτίου–2 Απριλίου 2027.",
+        "Προθεσμία υποβολής 11 Ιανουαρίου 23:59:59 CET. Δεν αποτελεί χρηματοδότηση."
+    ]
+]
+    for id,title,url,deadline,programme,category,kind,amount,themes,reason,note in entries:
+        if deadline<today.isoformat(): continue
+        item={"id":id,"title":title,"url":url,"deadline":deadline,"deadlines":[deadline],"programme":programme,"source":programme,"category":category,"themes":themes,"status":"editorial","match_type":"title","relevance":"related","reason":reason,"call_status":"open","opening_date":"","checked_on":"2026-12-12","technical_only":True,"applicant_note":note}
+        if kind: item["funding_kind"]=kind
+        if amount: item["funding_amount"]=amount
+        yield item
+
 def main():
     today=dt.datetime.now(ZoneInfo("Europe/Athens")).date()
     started=time.monotonic()
@@ -833,6 +925,12 @@ def main():
     for item in reviewed_funding(today):
         if item["id"].upper() not in existing:
             records[item["id"]]=item
+    for item in additional_technology_calls(today):
+        existing_key=next((k for k in records if k.upper()==item["id"].upper()),None)
+        if existing_key:
+            original=records.pop(existing_key)
+            item["themes"]=list(dict.fromkeys(original.get("themes",[])+item["themes"]))
+        records[item["id"]]=item
     records={k:extend_scope(funding_enrich(v)) for k,v in records.items()}
     for item in records.values():
         item["opportunity_types"]=opportunity_types(item)
