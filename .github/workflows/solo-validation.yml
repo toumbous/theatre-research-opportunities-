@@ -92,6 +92,24 @@ jobs:
           height=350;observe();flush();assert.equal(messages.at(-1).data.height,352);
           const count=messages.length;observe();flush();assert.equal(messages.length,count);
           JS
+      - name: Validate AI code policy filtering
+        run: |
+          node <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const html=fs.readFileSync('index.html','utf8');
+          const src=html.slice(html.indexOf('const aiCodePolicySource='),html.indexOf('const networkInterests='));
+          const {aiCodeEligible,aiCodePolicy}=new Function(src+';return {aiCodeEligible,aiCodePolicy};')();
+          for(const id of ['NLNET-RESTACK-2027','NLNET-CODESUPPLY']){
+            assert(!aiCodeEligible({id},true));
+            assert(aiCodeEligible({id},false));
+          }
+          assert(!aiCodeEligible({url:'https://nlnet.nl/CodeSupply/'},true));
+          assert(aiCodeEligible({id:'COLUMBIA-SNF-PHI-2027'},true));
+          assert.equal(aiCodePolicy({id:'COLUMBIA-SNF-PHI-2027'}),'unknown');
+          assert.equal(aiCodePolicy({url:'https://nlnet.nl.example.org/restack/'}),'unknown');
+          assert(html.includes('degreeEligible(x,noPhd)&&aiCodeEligible(x,useAI)'));
+          assert(html.includes("readLocal('ai-code-filter').includes('exclude-human-only')"));
+          JS
       - name: Smoke test live solo sources
         run: |
           python - <<'PY'
