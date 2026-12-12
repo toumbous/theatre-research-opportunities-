@@ -140,6 +140,7 @@ def parse(data,name,hosts,today,resolve=None):
 # Official catalogues: only a bounded sample of the first page is inspected.
 # Catalogue signals are not verified active calls and never inflate the call count.
 NATIONAL_CATALOGUES = [
+  ["ΕΚΠΑ · Γραφείο Προσέλκυσης Χρηματοδοτήσεων","https://funding.eadppa.gr/nea/","mixed"],
   [
     "ΥΠΑΙΘΑ · ΤΠΑ",
     "https://pde.minedu.gov.gr/index.php/tpa-2026-2030/proskliseis-tpa-2026-2030/ypoprogramma-paideias-kai-thriskevmaton",
@@ -171,7 +172,7 @@ NATIONAL_CATALOGUES = [
     "mixed"
   ]
 ]
-NATIONAL_HOSTS = {"pde.minedu.gov.gr","www.minedu.gov.gr","minedu.gov.gr","kallipos.gr","www.kallipos.gr","espa.gr","www.espa.gr","iep.edu.gr","www.iep.edu.gr"}
+NATIONAL_HOSTS = {"funding.eadppa.gr","pde.minedu.gov.gr","www.minedu.gov.gr","minedu.gov.gr","kallipos.gr","www.kallipos.gr","espa.gr","www.espa.gr","iep.edu.gr","www.iep.edu.gr"}
 
 class CatalogueLinks(HTMLParser):
     def __init__(self):
@@ -190,6 +191,11 @@ class CatalogueLinks(HTMLParser):
 def national_scope(title,source):
     plain=fold(title).replace("ς","σ")
     if re.search(r"αποτελεσμα|πρακτικ|καταταξ|κατακυρω|ανακλησ|διορισμ|προσληψ|αποσπασε|διαγωνισμ|προμηθει|κτηριακ|κτιριακ|ακινητ|συντηρησ|οδοποι|σχολικη μετακινησ|θεσεισ εργασιασ",plain):
+        return None
+    if source=="ΕΚΠΑ · Γραφείο Προσέλκυσης Χρηματοδοτήσεων":
+        if re.search(r"ενημερωτικ|σεμιναρι|εργαστηρι|ημεριδ|εκδηλωσ|webinar|info day|info session|αποτελεσμα",plain): return None
+        if re.search(r"συμπραξεισ ερευνασ και καινοτομιασ στην αττικη",plain): return None # ATT130 is already in the verified funding catalogue.
+        if re.search(r"προσκλησ|προκηρυξ|υποβολ|χρηματοδοτ|υποτροφ|call for|funding|fellowship",plain) and re.search(r"ερευν|καινοτομ|πολιτισ|θεατρ|ανθρωπιστικ|εκπαιδευ|ψηφιακ|υποτροφ|horizon|erasmus|research|ssh|culture|humanities",plain): return "review"
         return None
     if source=="Κάλλιπος":
         if re.search(r"προσκλησ",plain) and re.search(r"202[6-9]|2030|συγγραφ|συγγραμμα",plain): return "publication_support"
@@ -212,6 +218,7 @@ def catalogue_candidates(raw,source,base,audience):
         url=urllib.parse.urljoin(base,href)
         url=urllib.parse.urldefrag(url)[0]
         if url==base or not allowed(url,NATIONAL_HOSTS): continue
+        if (urllib.parse.urlsplit(base).hostname=="funding.eadppa.gr") != (urllib.parse.urlsplit(url).hostname=="funding.eadppa.gr"): continue
         kind=national_scope(title,source)
         if not kind: continue
         if url in records: continue
@@ -224,14 +231,15 @@ def national_catalogues(today):
     sources=[]; candidates=[]
     for source,url,audience in NATIONAL_CATALOGUES:
         try:
-            hosts=NATIONAL_HOSTS
             origin=urllib.parse.urlsplit(url)
+            # Keep the new institutional source strictly same-host.
+            hosts={origin.hostname} if origin.hostname=="funding.eadppa.gr" else NATIONAL_HOSTS-{"funding.eadppa.gr"}
             robots=urllib.robotparser.RobotFileParser()
             try:
                 raw=get(origin.scheme+"://"+origin.netloc+"/robots.txt",hosts,200_000)
                 robots.parse(raw.decode("utf-8",errors="replace").splitlines())
             except urllib.error.HTTPError as exc:
-                if exc.code not in (404,410): raise
+                if origin.hostname=="funding.eadppa.gr" or exc.code not in (404,410): raise
                 robots.parse([])
             if not robots.can_fetch(AGENT,url): raise ValueError("robots.txt disallows catalogue")
             delay=robots.crawl_delay(AGENT) or robots.crawl_delay("*") or 2
