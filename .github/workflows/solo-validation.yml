@@ -18,6 +18,31 @@ jobs:
         run: |
           python -c "from pathlib import Path; import re; s=Path('index.html').read_text(); Path('/tmp/hub.js').write_text('\n'.join(re.findall(r'<script>(.*?)</script>',s,re.S)))"
           node --check /tmp/hub.js
+      - name: Validate interest-based individual project selection
+        run: |
+          node <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const html=fs.readFileSync('index.html','utf8');
+          const source=html.slice(html.indexOf('function soloThemes('),html.indexOf('function renderSoloSources('));
+          const technologyThemes=['RSE','HPC','DevOps','AI','XR','Animation','Games'];
+          const interests=new Set(['Θεατρική ιστορία & κριτική']);
+          const today=()=> '2026-12-12',stale=()=>false;
+          const item={id:'NLNET-RESTACK-2027',title:'Restack',url:'https://nlnet.nl/restack/',application:'individual',execution:'solo_possible',deadline:'2027-01-03',topic:'open_source'};
+          const info={solo_discovery:{updated_on:today(),items:[item]}};
+          const candidates=new Function('technologyThemes','interests','today','stale','info',source+';return individualCandidates;')(technologyThemes,interests,today,stale,info);
+          const humanities={id:'COLUMBIA-SNF-PHI-2027',themes:['Θεατρική ιστορία & κριτική']};
+          assert.deepEqual(candidates([humanities]).map(x=>x.id),[humanities.id]);
+          assert.equal(candidates([humanities])[0].individual_project,true);
+          interests.clear();interests.add('DevOps');
+          assert.equal(candidates([])[0].individual_project,true);
+          assert.equal(candidates([{...item,programme:'NLnet'}]).length,1);
+          item.deadline=today();
+          assert.equal(candidates([]).length,0);
+          interests.clear();
+          assert.equal(candidates([]).length,0);
+          assert(!html.includes('id="solo-topic"'));
+          assert(html.includes('value="solo"'));
+          JS
       - name: Smoke test live solo sources
         run: |
           python - <<'PY'
