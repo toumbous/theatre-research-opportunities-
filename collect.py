@@ -935,6 +935,8 @@ def main():
     for item in records.values():
         item["opportunity_types"]=opportunity_types(item)
     output={"updated_on":today.isoformat(),"partial":bool(failures or truncated),"failed_queries":failures,"capped_queries":truncated,"items":sorted(records.values(),key=lambda x:(x["deadline"],x["title"]))}
+    from solo_scout import discover_solo
+    output["solo_discovery"]=discover_solo(today)
     (ROOT/"opportunities.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
     print(f"{len(records)} candidate grants; successful queries: {successful}/{len(QUERIES)}; workers: {MAX_QUERY_WORKERS}; elapsed {time.monotonic()-started:.1f}s")
 if __name__=="__main__": main()
