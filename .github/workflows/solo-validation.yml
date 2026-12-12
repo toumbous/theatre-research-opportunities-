@@ -43,6 +43,24 @@ jobs:
           assert(!html.includes('id="solo-topic"'));
           assert(html.includes('value="solo"'));
           JS
+      - name: Validate opt-in degree eligibility filter
+        run: |
+          node <<'JS'
+          const fs=require('node:fs'),assert=require('node:assert/strict');
+          const html=fs.readFileSync('index.html','utf8');
+          const src=html.slice(html.indexOf('const degreeEvidenceCheckedOn='),html.indexOf('const networkInterests='));
+          const {degreeEligible,noPhdEvidence}=new Function('today',src+';return {degreeEligible,noPhdEvidence};')(()=> '2026-12-12');
+          const known={id:'NLNET-RESTACK-2027',deadline:'2027-01-03'};
+          assert(degreeEligible(known,true));
+          assert(degreeEligible({id:'UNKNOWN'},false));
+          assert(!degreeEligible({id:'UNKNOWN'},true));
+          assert(!degreeEligible({id:'ERC-2027-COG',deadline:'2027-01-12'},true));
+          assert(!degreeEligible({...known,deadline:'2027-06-01'},true));
+          assert(!degreeEligible({id:'constructor',deadline:'2027-01-03'},true));
+          assert(noPhdEvidence(known).url.startsWith('https://nlnet.nl/'));
+          assert(html.includes("readLocal('degree-filter').includes('no-phd')"));
+          assert(html.includes('degreeEligible(x,noPhd)'));
+          JS
       - name: Smoke test live solo sources
         run: |
           python - <<'PY'
