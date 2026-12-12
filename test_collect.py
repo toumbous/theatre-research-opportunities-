@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich, external_funding, remaining_calls, extend_scope, REMAINING_THEMES, collect_queries, MAX_QUERY_WORKERS, opportunity_types
+from collect import normalise, education_match, classify, editorial_calls, performance_calls, classics_calls, drama_education_calls, visual_calls, philosophy_calls, history_calls, text_research_calls, technology_calls, theatre_history_calls, dance_calls, production_calls, reviewed_funding, funding_enrich, external_funding, remaining_calls, extend_scope, REMAINING_THEMES, collect_queries, MAX_QUERY_WORKERS, opportunity_types, additional_technology_calls, technical_match
 
 class NormaliseTests(unittest.TestCase):
     def setUp(self):
@@ -319,6 +319,23 @@ class NormaliseTests(unittest.TestCase):
             if x["category"]=="Call for Papers":
                 self.assertNotEqual(opportunity_types(x),["cfp_review"],x["id"])
 
+    def test_technical_calls_are_opt_in_and_expire(self):
+        items=list(additional_technology_calls(dt.date(2026,12,12)))
+        self.assertEqual(len(items),4)
+        self.assertTrue(all(x["technical_only"] for x in items))
+        self.assertEqual(opportunity_types(next(x for x in items if x["id"]=="MMVE-2027")),["conference"])
+        self.assertEqual(list(additional_technology_calls(dt.date(2027,4,7))),[])
+    def test_technical_scope_is_selective(self):
+        self.assertTrue(technical_match("HORIZON-INFRA-TEST","European Open Science Cloud"))
+        self.assertFalse(technical_match("HORIZON-CL4-TEST","Industrial battery technology"))
+        self.assertFalse(technical_match("HORIZON-CL4-TEST","HPC for clinical patients"))
+        self.assertFalse(technical_match("HORIZON-CL5-TEST","Research software engineering"))
+    def test_technical_registry_result(self):
+        self.row["metadata"]["identifier"]=["HORIZON-INFRA-TEST"]
+        self.row["metadata"]["title"]=["European Open Science Cloud"]
+        item=normalise(self.row,self.today)
+        self.assertTrue(item["technical_only"])
+        self.assertIn("Research Software Engineering",item["themes"])
     def test_wrong_type(self):
         self.row["metadata"]["type"]=["2"]
         self.assertIsNone(normalise(self.row,self.today))
