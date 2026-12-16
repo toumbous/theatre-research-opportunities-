@@ -99,6 +99,8 @@ PRODUCTION_THEMES = {
     "Θεατρική παραγωγή & οικονομία παραστατικών τεχνών": r"\b(theatrical production|theatre production|theater production|performing arts production|performance economies|economics of (?:theatre|theater|performing arts)|performing arts labour|performing arts labor|artistic labour|artistic labor|theatre management|theater management|performing arts management)\b",
     "Πολιτιστική πολιτική & θεατρικοί θεσμοί": r"\b(cultural polic(?:y|ies)|theatre institutions?|theater institutions?|performing arts institutions?|cultural governance|theatre festival management|performing arts governance|cultural management)\b",
 }
+from specialist_themes import SPECIALIST_THEMES, SPECIALIST_QUERIES, specialist_tags, enrich_specialist
+
 REMAINING_THEMES = {
     "Μεσαιωνικό & αναγεννησιακό θέατρο": r"\b(medieval (theatre|theater|drama)|renaissance (theatre|theater|drama)|early modern (theatre|theater|drama|stage)|venetian crete)\b",
     "Σαιξπηρικές σπουδές & διασκευές": r"\b(shakespeare\w*|shakespearian)\b",
@@ -113,7 +115,7 @@ REMAINING_THEMES = {
     "Επιθεώρηση, κωμωδία & δημοφιλή θεάματα": r"\b(theatrical revue|musical revue|popular theatre|popular theater|popular entertainment|greek comedy|comic theatre|comic theater|comedy studies|comic performance)\b",
     "Μεσογειακές σπουδές & πολιτισμικές ανταλλαγές": r"\b(mediterranean studies|mediterranean cultural history|mediterranean theatre|mediterranean theater|mediterranean cultural exchange\w*|mediterranean heritage)\b",
 }
-THEMES = {**SOCIAL_THEMES,**PERFORMANCE_THEMES,**CLASSICS_THEMES,**DRAMA_EDU_THEMES,**VISUAL_THEMES,**PHILOSOPHY_THEMES,**HISTORY_THEMES,**TEXT_THEMES,**TECH_THEMES,**THEATRE_HISTORY_THEMES,**DANCE_THEMES,**PRODUCTION_THEMES,**REMAINING_THEMES,
+THEMES = {**SOCIAL_THEMES,**PERFORMANCE_THEMES,**CLASSICS_THEMES,**DRAMA_EDU_THEMES,**VISUAL_THEMES,**PHILOSOPHY_THEMES,**HISTORY_THEMES,**TEXT_THEMES,**TECH_THEMES,**THEATRE_HISTORY_THEMES,**DANCE_THEMES,**PRODUCTION_THEMES,**REMAINING_THEMES,**SPECIALIST_THEMES,
     "Θέατρο & παραστατικές τέχνες": r"\b(theatre|theater|performing arts|dramaturgy|scenography|dance|performance studies)\b",
     "Πολιτισμός & κληρονομιά": r"\b(cultural heritage|cultural and creative|creative industries|cultural diversity|culture|museums?|archives?)\b",
     "Ανθρωπιστικές επιστήμες": r"\b(humanities|arts and humanities|social sciences|historical research|philosophy)\b",
@@ -121,6 +123,7 @@ THEMES = {**SOCIAL_THEMES,**PERFORMANCE_THEMES,**CLASSICS_THEMES,**DRAMA_EDU_THE
     "Εκπαίδευση & τέχνες": r"\b(arts education|cultural education|creative education|theatre education|theater education)\b",
 }
 QUERIES = ["theatre","performing arts","cultural heritage","cultural and creative","humanities","digital heritage","arts education","creative europe","culture","digital humanities","Marie Sklodowska Curie","HORIZON-CL2","HORIZON-ERC","ERC","HORIZON-MSCA","HORIZON-INFRA","HORIZON-WIDERA","HORIZON-CL4 virtual worlds","HORIZON-CL2-2027-01-HERITAGE","HORIZON-CL2-2027-02-HERITAGE","performing arts cultural and creative industries","theatre education digital","drama pedagogy","digital pedagogy arts education","immersive learning","ERASMUS-EDU digital education","applied theatre","community theatre","diaspora theatre","arts-based research","modern Greek studies","theatre sociology","CERV-2026-CITIZENS-REM-HISTMIGRATION","ERASMUS-JMO-HEI-TCH-RSCH-MODULE","actor training","Stanislavski","performance studies ancient drama","practice as research performing arts","theatre social inclusion","theatre mental health disability","artistic residencies","ancient Greek drama","classical reception","theatre translation","theatre criticism","theatre semiotics","digital cultural heritage archives","creative writing theatre pedagogy","drama language learning","arts based curriculum","theatre for young audiences","ERASMUS-EDU-2027-PEX-TEACH-ACA","scenography costume design","theatre architecture performance space","theatre visual arts","political theatre spectacle","performing arts collections museum education","performance philosophy","theatre theory contemporary dramaturgy","Deleuze theatre","ecodramaturgy environmental humanities","posthumanism performing arts","biopolitics theatre","book history publishing history","intellectual history circulation of ideas","modern European cultural history","colonial history archives","history of political ideologies","Greek Revolution philhellenism","computational literary studies","corpus linguistics humanities","translation studies","language technology cultural heritage","comparative literature semiotics","digital humanities research infrastructures","research software humanities","scientific computing research infrastructure humanities","research workflow automation","AI agents cultural heritage","virtual reality performing arts","computer animation cultural heritage","interactive storytelling serious games","history of acting theatre","theatre company history repertoire","comparative theatre historiography","dance studies dance history","contemporary dance choreography","dance archives memory","dance politics embodiment","dance pedagogy","dance curation festivals","history of theatre directing","theatrical production performance economies","cultural policy performing arts institutions","early modern renaissance theatre","Shakespeare studies","gender theatre performance","European world dramaturgy","documentary verbatim theatre","theatre cinema intermediality","digital scenography site-specific performance","cultural management arts innovation","ancient philosophy drama","modern Greek literature pedagogy","popular theatre revue comedy","Mediterranean cultural history","research software engineering","open source scientific software","European Open Science Cloud","EOSC Federation","HORIZON-INFRA EOSC","EuroHPC AI Factories software","HORIZON-JU-EUROHPC","scientific workflow orchestration","HORIZON-RAISE AI in science","open source cloud infrastructure","virtual worlds XR","HORIZON-CL4 AI agents"]
+QUERIES.extend(SPECIALIST_QUERIES)
 STRONG = r"\b(theatre|theater|performing arts|dramaturgy|scenography|digital humanities|cultural heritage|cultural and creative|creative industries|digital heritage|arts education|cultural education|cultural participation|creative europe|museums?|heritage institutions)\b"
 def values(m, key):
     v = m.get(key, [])
@@ -230,6 +233,8 @@ def classify(key,title,description):
     if any(re.search(p,title,re.I) for p in TEXT_THEMES.values()) and re.search(r"\b(humanities|cultural heritage|literature|literary|theatre|theater|historical|archives?|translation|corpus linguistics)\b",title,re.I): return "related","Γλωσσική ή υπολογιστική έρευνα συναφής με τις ανθρωπιστικές επιστήμες"
     if any(re.search(p,title,re.I) for p in DANCE_THEMES.values()):
         return "related","Σπουδές χορού, χορογραφία, χορευτική μνήμη, επιμέλεια ή παιδαγωγική"
+    if specialist_tags(title):
+        return "related","Εξειδικευμένη θεματική συνάφεια από τον τίτλο· ελέγξτε τους όρους"
     if any(re.search(p,title,re.I) for p in REMAINING_THEMES.values()):
         return "related","Συνάφεια με ειδικό πεδίο θεατρολογίας, λογοτεχνίας, πολιτιστικής ιστορίας ή διοίκησης"
     if any(re.search(p,title,re.I) for p in PRODUCTION_THEMES.values()):
@@ -949,7 +954,7 @@ def main():
             original=records.pop(existing_key)
             item["themes"]=list(dict.fromkeys(original.get("themes",[])+item["themes"]))
         records[item["id"]]=item
-    records={k:extend_scope(funding_enrich(v)) for k,v in records.items()}
+    records={k:enrich_specialist(extend_scope(funding_enrich(v))) for k,v in records.items()}
     for item in records.values():
         item["opportunity_types"]=opportunity_types(item)
     output={"updated_on":today.isoformat(),"partial":bool(failures or truncated),"failed_queries":failures,"capped_queries":truncated,"items":sorted(records.values(),key=lambda x:(x["deadline"],x["title"]))}
