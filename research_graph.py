@@ -86,6 +86,11 @@ def discover_graph(today, reader=read_source):
         except Exception as exc:
             print("Research graph",name,type(exc).__name__)
         sources.append(state)
-    return {"updated_on":today.isoformat(),"method":"keyword matching; no LLM verification",
-            "sources":sources,"leads":sorted(leads.values(),key=lambda x:-x["score"]),
+    from research_graph_ai import ai_ranks
+    ordered=sorted(leads.values(),key=lambda x:-x["score"])
+    ranks,ai_status=ai_ranks(ordered)
+    for i,score in ranks.items(): ordered[i]["ai_score"]=score
+    ordered.sort(key=lambda x:(-x.get("ai_score",-1),-x["score"]))
+    return {"updated_on":today.isoformat(),"method":"keyword matching; optional AI relevance only","ai_status":ai_status,
+            "sources":sources,"leads":ordered,
             "candidates":list(candidates.values()),"coverage":"approved seed pages only; candidate domains not crawled"}
