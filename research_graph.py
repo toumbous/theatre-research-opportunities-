@@ -77,6 +77,17 @@ SEEDS = [
     ("Erasmus+ · Project Results", "https://erasmus-plus.ec.europa.eu/projects/search", "network"),
     ("Erasmus+ · Project dataset downloads", "https://erasmus-plus.ec.europa.eu/projects/projects-lists", "network"),
     ("Πανεπιστήμιο Πελοποννήσου · Cultural Heritage Technologies", "https://mantech.uop.gr/", "network"),
+    ("University of Florida · CAME · Partnerships", "https://arts.ufl.edu/programs-schools/center-for-arts-migration-entrepreneurship/get-involved/", "opportunities"),
+    ("University of Florida · CAME · Maker in Residence", "https://arts.ufl.edu/programs-schools/center-for-arts-migration-entrepreneurship/maker-in-residence-program/", "opportunities"),
+    ("University of Florida · CAME · Research", "https://arts.ufl.edu/programs-schools/center-for-arts-migration-entrepreneurship/research/", "opportunities"),
+    ("University of Florida · CAME · Partners", "https://arts.ufl.edu/programs-schools/center-for-arts-migration-entrepreneurship/our-people/our-partners/", "network"),
+    ("University of Florida · Digital Worlds Institute", "https://digitalworlds.ufl.edu/research/", "network"),
+    ("Hellenic American Project", "https://www.hapsoc.org/category/projects/", "network"),
+    ("ΙΤΕ · Ινστιτούτο Μεσογειακών Σπουδών", "https://ims.forth.gr/el/news-item/career-opportunities", "opportunities"),
+    ("ΙΤΕ · Ινστιτούτο Πληροφορικής", "https://www.ics.forth.gr/jobs", "opportunities"),
+    ("ΕΛΙΑΜΕΠ · Ευκαιρίες", "https://www.eliamep.gr/opportunities/", "opportunities"),
+    ("CNRS · Research jobs", "https://emploi.cnrs.fr/Offres/Recherche.aspx?lang=EN", "opportunities"),
+    ("ΙΚΥ · Ανακοινώσεις υποτροφιών", "https://www.iky.gr/category/anakoinoseis-ypotrofies/", "opportunities"),
 ]
 CALL = re.compile(r"\b(?:open calls?|call for|apply (?:for|now)|applications|research partnerships?|vacancies|grants?|fellowships?|residencies|join our team|expression of interest)\b|προσκλησ|προκηρυξ|εκδηλωση ενδιαφεροντοσ|συνεργαστειτε|γινεισ μελοσ")
 EXCLUDE = re.compile(r"results|closed call|expired|\[ληξη\]|κλειστη προκηρυξη|privacy|cookies|newsletter|registration for students|αποτελεσμα|καταταξ|σιτιση|ορκωμο|προφορικη υποστηριξη|φοιτητ|κατακυρω|προμηθει")
