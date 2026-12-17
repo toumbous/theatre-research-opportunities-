@@ -24,6 +24,11 @@ SOURCES = [
     ("ΕΛΚΕ Πανεπιστημίου Πελοποννήσου", "https://elke.uop.gr/category/%CE%B8%CE%AD%CF%83%CE%B5%CE%B9%CF%82-%CE%B5%CF%81%CE%B3%CE%B1%CF%83%CE%AF%CE%B1%CF%82/", "catalogue"),
     ("ΕΚ Αθηνά · Προσκλήσεις", "https://www.athenarc.gr/el/new_positions", "catalogue"),
     ("ΙΕΛ · Προσκλήσεις", "https://www.athenarc.gr/el/ilsp/new_positions", "catalogue"),
+    ("ΙΤΕ · Ινστιτούτο Μεσογειακών Σπουδών", "https://ims.forth.gr/el/news-item/career-opportunities", "catalogue"),
+    ("ΙΤΕ · Ινστιτούτο Πληροφορικής", "https://www.ics.forth.gr/jobs", "directory"),
+    ("ΕΛΙΑΜΕΠ · Ευκαιρίες", "https://www.eliamep.gr/opportunities/", "catalogue"),
+    ("CNRS · Research jobs", "https://emploi.cnrs.fr/Offres/Recherche.aspx?lang=EN", "directory"),
+    ("ΙΚΥ · Ανακοινώσεις υποτροφιών", "https://www.iky.gr/category/anakoinoseis-ypotrofies/", "catalogue"),
 ]
 CALL = re.compile(r"προσκλησ|προκηρυξ|εκδηλωση ενδιαφεροντοσ|ενεργοποιησ|call for|expression of interest|applications|vacanc|κενη θεση|κενεσ θεσεισ")
 ROLE = re.compile(r"μητρω|εμπειρογνωμον|αξιολογητ|ειδικ.{0,20}επιστημον|ερευνητικ.{0,25}(συνεργατ|προσωπικ)|συνεργαζομεν.{0,30}εκπαιδευτικ|επιστημονικ.{0,25}συνεργατ|τεχνικ.{0,25}συμβουλ|συμβασ.{0,45}(μισθωσ|εργου)|στελεχωσ|εξωτερικ.{0,20}συνεργατ|θεσ.{0,25}εργασ|expert|research (?:engineer|software|assistant)|consultant|contractor")
