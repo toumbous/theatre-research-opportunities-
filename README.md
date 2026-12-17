@@ -64,3 +64,30 @@ The resize handshake is limited to the exact department origins https://www.thea
 
 ### Funding support office and SSH resources
 The public EADPPA funding office news page is an additional bounded national-catalogue source. It is checked only if robots.txt can be retrieved and permits access, with same-host HTTPS requests and the existing delay/size limits. Only relevant link titles and URLs are recorded as review leads (not verified open calls); no full article text is republished. The source remains a direct link if unavailable. ATT130 is an independently verified editorial research record using the official OPSKE URL, omitted conservatively on the deadline day. Its news listing is suppressed from the EADPPA review results. The SSH 2026–2027 online guide and update page are direct reference links, not an automated SSH ingestion pipeline. No new service, key or paid dependency is needed.
+
+
+## Research Intelligence — institutional network discovery
+
+The daily `discover.py` run includes `research_graph.py` and writes the new
+`research_graph` field into `discovery.json`. The Research Networks tab
+displays the monitored sources, public opportunity leads, and candidate
+organizations with their evidence page. The 11 initial pages include EWC,
+Learn INN, ASSITEJ/ITYARN, Small Size, Artika, La Baracca, The Right Time,
+Leonteios and NKUA Theology. IEP remains in the national catalogue.
+
+- Only approved public seed pages are fetched, with robots.txt, timeouts,
+  response size limits and a per-source result cap.
+- New domains linked from network directories are candidates, not verified
+  partners. Review the evidence and add the official announcement/directory
+  URL to SEEDS before crawling it. This is a deliberately bounded expansion.
+- Leads are not included in confirmed grants or individual eligibility
+  counts. Title-level deadline hints and scores require source verification.
+- Optional AI ranking is disabled by default. To enable it locally, set
+  `RESEARCH_GRAPH_AI=1` and `RESEARCH_OPENAI_API_KEY` in the environment.
+  The daily Actions workflow uses a repository variable of the same name
+  and a repository secret `RESEARCH_OPENAI_API_KEY` if configured.
+  It sends at most 20 public titles and their topic labels in one API call
+  per run, with a deterministic fallback. API usage may incur charges.
+  The model cannot approve sources, change URLs, or infer eligibility.
+- Run `python -m unittest test_research_graph -v` for fixture-based tests.
+  Live site accessibility varies; failed sources are shown explicitly.
