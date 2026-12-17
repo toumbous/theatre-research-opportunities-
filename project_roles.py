@@ -29,6 +29,13 @@ SOURCES = [
     ("ΕΛΙΑΜΕΠ · Ευκαιρίες", "https://www.eliamep.gr/opportunities/", "catalogue"),
     ("CNRS · Research jobs", "https://emploi.cnrs.fr/Offres/Recherche.aspx?lang=EN", "directory"),
     ("ΙΚΥ · Ανακοινώσεις υποτροφιών", "https://www.iky.gr/category/anakoinoseis-ypotrofies/", "catalogue"),
+    ("EIT Culture & Creativity · Expert calls", "https://eit-culture-creativity.eu/your-opportunities/expression-interest", "catalogue"),
+    ("Εθνικό Θέατρο · Προσκλήσεις", "https://www.n-t.gr/el/news/announcements", "catalogue"),
+    ("EGI · Careers", "https://www.egi.eu/careers", "catalogue"),
+    ("CERN · Research and technical careers", "https://careers.cern/jobs/", "directory"),
+    ("Fraunhofer · Research careers", "https://jobs.fraunhofer.de/?locale=en_US", "directory"),
+    ("Δημόκριτος · Συμβάσεις", "https://www.demokritos.gr/work-with-us/", "catalogue"),
+    ("Εθνικό Θέατρο · Υποβολή αιτήσεων", "https://applications.n-t.gr/index.php", "directory"),
 ]
 CALL = re.compile(r"προσκλησ|προκηρυξ|εκδηλωση ενδιαφεροντοσ|ενεργοποιησ|call for|expression of interest|applications|vacanc|κενη θεση|κενεσ θεσεισ")
 ROLE = re.compile(r"μητρω|εμπειρογνωμον|αξιολογητ|ειδικ.{0,20}επιστημον|ερευνητικ.{0,25}(συνεργατ|προσωπικ)|συνεργαζομεν.{0,30}εκπαιδευτικ|επιστημονικ.{0,25}συνεργατ|τεχνικ.{0,25}συμβουλ|συμβασ.{0,45}(μισθωσ|εργου)|στελεχωσ|εξωτερικ.{0,20}συνεργατ|θεσ.{0,25}εργασ|expert|research (?:engineer|software|assistant)|consultant|contractor")
