@@ -43,3 +43,13 @@ class ResearchGraphTests(unittest.TestCase):
             ranks,status=ai_ranks(leads,lambda payload:{"choices":[{"message":{"content":'{"ranks":[{"id":0,"score":5},{"id":1,"score":4},{"id":0,"score":9}]}'}}]})
             self.assertEqual((ranks,status),({0:5},"ok"))
         self.assertEqual(leads[0]["status"],"review")
+
+    def test_engineering_and_creative_topics(self):
+        raw=b'''<a href="/hpc">Open call for HPC cloud and open-source research software</a>
+        <a href="/xr">Funding for immersive 3D digital twins</a>'''
+        leads,_=parse_page(raw,"Test",BASE,"opportunities",TODAY)
+        by_url={x["url"]:x for x in leads}
+        self.assertIn("Research infrastructure",by_url["https://example.org/hpc"]["themes"])
+        self.assertIn("Open source / open science",by_url["https://example.org/hpc"]["themes"])
+        self.assertIn("Creative computing / XR",by_url["https://example.org/xr"]["themes"])
+        self.assertEqual(by_url["https://example.org/xr"]["status"],"review")
