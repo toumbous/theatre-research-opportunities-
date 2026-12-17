@@ -33,3 +33,13 @@ class ResearchGraphTests(unittest.TestCase):
         self.assertEqual(seen,[BASE,"https://example.org/fail"])
         self.assertEqual(output["sources"][1]["status"],"unavailable")
         self.assertEqual(len(output["candidates"]),1)
+
+    def test_ai_is_opt_in_and_cannot_modify_records(self):
+        from research_graph_ai import ai_ranks
+        leads=[{"title":"AI in education","themes":["Education"],"status":"review"}]
+        with patch.dict("os.environ",{"RESEARCH_GRAPH_AI":"0"},clear=True):
+            self.assertEqual(ai_ranks(leads),( {},"disabled"))
+        with patch.dict("os.environ",{"RESEARCH_GRAPH_AI":"1","RESEARCH_OPENAI_API_KEY":"test"},clear=True):
+            ranks,status=ai_ranks(leads,lambda payload:{"choices":[{"message":{"content":'{"ranks":[{"id":0,"score":5},{"id":1,"score":4},{"id":0,"score":9}]}'}}]})
+            self.assertEqual((ranks,status),({0:5},"ok"))
+        self.assertEqual(leads[0]["status"],"review")
