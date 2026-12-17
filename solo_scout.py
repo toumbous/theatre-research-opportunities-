@@ -13,6 +13,11 @@ SOURCES = [
     ("Open Technology Fund", "https://www.opentech.fund/funds/internet-freedom-fund/", "security"),
     ("Epic MegaGrants", "https://www.unrealengine.com/megagrants", "creative"),
     ("S+T+ARTS", "https://starts.eu/calls/", "creative"),
+    ("Archives Portal Europe · Grants", "https://www.archivesportaleurope.net/tools/ape-grants/", "creative"),
+    ("NGI · Open calls", "https://ngi.eu/opencalls", "open_source"),
+    ("Ars Electronica · Open calls", "https://ars.electronica.art/en/opencalls/", "creative"),
+    ("Prix Ars Electronica", "https://ars.electronica.art/prix/en/opencall/", "creative"),
+    ("EMAP · Residencies", "https://call.emare.eu/", "creative"),
 ]
 NLNET = {
     "NLnet Restack": ("NLNET-RESTACK-2027", "Ανοικτές υποδομές διαδικτύου, DevOps και αναπαραγωγιμότητα· όχι γενικές εφαρμογές GenAI.", "https://nlnet.nl/restack/faq/"),
