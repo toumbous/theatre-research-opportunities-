@@ -20,7 +20,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -29,6 +29,9 @@ jobs:
       - run: python -m unittest -v
       - run: python collect.py
       - run: python discover.py
+        env:
+          RESEARCH_GRAPH_AI: ${{ vars.RESEARCH_GRAPH_AI }}
+          RESEARCH_OPENAI_API_KEY: ${{ secrets.RESEARCH_OPENAI_API_KEY }}
       - run: python networks.py
       - run: |
           mkdir -p build

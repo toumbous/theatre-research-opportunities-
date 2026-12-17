@@ -64,3 +64,118 @@ The resize handshake is limited to the exact department origins https://www.thea
 
 ### Funding support office and SSH resources
 The public EADPPA funding office news page is an additional bounded national-catalogue source. It is checked only if robots.txt can be retrieved and permits access, with same-host HTTPS requests and the existing delay/size limits. Only relevant link titles and URLs are recorded as review leads (not verified open calls); no full article text is republished. The source remains a direct link if unavailable. ATT130 is an independently verified editorial research record using the official OPSKE URL, omitted conservatively on the deadline day. Its news listing is suppressed from the EADPPA review results. The SSH 2026–2027 online guide and update page are direct reference links, not an automated SSH ingestion pipeline. No new service, key or paid dependency is needed.
+
+
+## Research Intelligence — institutional network discovery
+
+The daily `discover.py` run includes `research_graph.py` and writes the new
+`research_graph` field into `discovery.json`. The Research Networks tab
+displays the monitored sources, public opportunity leads, and candidate
+organizations with their evidence page. The 11 initial pages include EWC,
+Learn INN, ASSITEJ/ITYARN, Small Size, Artika, La Baracca, The Right Time,
+Leonteios and NKUA Theology. IEP remains in the national catalogue.
+
+- Only approved public seed pages are fetched, with robots.txt, timeouts,
+  response size limits and a per-source result cap.
+- New domains linked from network directories are candidates, not verified
+  partners. Review the evidence and add the official announcement/directory
+  URL to SEEDS before crawling it. This is a deliberately bounded expansion.
+- Leads are not included in confirmed grants or individual eligibility
+  counts. Title-level deadline hints and scores require source verification.
+- Optional AI ranking is disabled by default. To enable it locally, set
+  `RESEARCH_GRAPH_AI=1` and `RESEARCH_OPENAI_API_KEY` in the environment.
+  The daily Actions workflow uses a repository variable of the same name
+  and a repository secret `RESEARCH_OPENAI_API_KEY` if configured.
+  It sends at most 20 public titles and their topic labels in one API call
+  per run, with a deterministic fallback. API usage may incur charges.
+  The model cannot approve sources, change URLs, or infer eligibility.
+- Run `python -m unittest test_research_graph -v` for fixture-based tests.
+  Live site accessibility varies; failed sources are shown explicitly.
+
+
+### Project-role scout
+`project_roles.py` collects candidate expert-register, scientific collaborator
+and project-contract notices from current IEP, CTI, GRNET and NKUA ELKE
+catalogues. The historical IEP register, EKT registry and COSMOTE careers
+are manual-review links (not automated calls). Results appear in the personal
+opportunities tab via discovery.json. This tab and JSON are public, not a
+private account or private dataset. No pay, eligibility, or open status is
+inferred. Known expired title dates and award/results notices are excluded.
+Source availability and detailed terms must be checked. Tests:
+`python -m unittest test_project_roles -v`.
+
+
+### Historical research-report discovery (December 2026)
+
+The expanded institutional source registry is seeded from public project
+consortia, rather than personal relationships. Source evidence:
+- NKUA Theatre Studies study guide archive: https://www.theatre.uoa.gr/spoydes/odigos_spoydon/
+- 2025–2026 guide, printed p. 174 (2024–2025 activities): IEP, Gender Drama-ID,
+  WAAE and the Children's University of Attica.
+- 2024–2025 guide, printed p. 180 (2023–2024 activities): DigiArts, LYRIQAS,
+  Gender Drama-ID, DUB-IN.
+- 2023–2024 guide, printed p. 180 (2022–2023 activities): the same consortium
+  projects (not four additional awards).
+- 2021–2022 guide, printed p. 202 (2020–2021 activities): ACTitude,
+  STEP UP-DC, IEP skills labs, LabMAT interactive documentary (ELIDEK).
+- STEP UP-DC consortium: https://www.stepup-dc.eu/partners/
+- DigiArts consortium: https://www.happinessacademy.eu/projects/digital-arts-dialogue
+- DUB-IN consortium: https://www.epr.eu/project/dub-in-the-transformative-power-of-my-voice/
+- Gender Drama-ID: https://www.cedeum.org/en/projekti/rodna-drama-id/
+- ACTitude: https://actitude-project.eu/about/
+- Creative Europe cooperation projects: https://creative-europe.culture.gr/creative-europe/ypo-programma-politismos/diasynoriaki-synergasia/
+- Historical reports establish institutional leads, not current open
+  opportunities or personal pay. Foreign careers sites marked manual in the
+  project-role scout may still be inspected by the graph as bounded HTML
+  catalogues. Dynamic listings and robots restrictions can limit coverage.
+
+### Digital cultural heritage and research infrastructure expansion
+
+Official source provenance (reviewed December 17, 2026):
+- Digital culture grants: https://portal.culture.gov.gr/epichorigiseis/psifiakos-politismos/ (2027 round closed December 7, 2026; institutional eligibility).
+- NKUA Georgousopoulos archive: https://ancientdramalab.theatre.uoa.gr/ereyna/psifiopoiisi_kai_tekmiriosi_archeioy_kosta_georgoysopoyloy_1971_2024
+- Thymele: https://thymele-project.uop.gr/ (HFRI-funded consortium).
+- APOLLONIS: https://apollonis-infrastructure.gr/the-infrastructure/the-team/
+- CLARIN and DARIAH funding and Athena/ILSP contracts are official discovery sources, not verified open or individually eligible awards.
+- Jean Monnet modules: https://erasmus-plus.ec.europa.eu/programme-guide/part-b/jean-monnet-actions/higher-education-projects (2027 deadline February 3; HEI applicant).
+- Erasmus+ project search and downloadable lists are bounded HTML network seeds; dataset ingestion and organization-level historical statistics are not implemented.
+
+
+### International creative research and project roles
+
+Added 11 institutional seed pages and five project-role catalogue entries:
+University of Florida CAME (partnerships, research, Maker in Residence and
+partners), Digital Worlds Institute, Hellenic American Project, FORTH IMS
+and ICS, ELIAMEP, CNRS employment, and IKY scholarship announcements.
+CAME's partnership page is an institutional contact route, not a funded call.
+Historical residency pages and research directories are discovery evidence,
+not verified open or paid opportunities. FORTH ICS and CNRS are manual-review
+directories in the project-role scout: their listing formats require dedicated
+parsing before reliable automated role extraction. The generic graph still
+performs bounded link discovery when permitted by robots.txt. No personal
+profiles are collected. Live crawler coverage, deadlines and eligibility
+remain subject to verification.
+
+
+### Broad engineering and Europeana discovery
+
+The scope is no longer limited to theatre: the registry now includes Europeana
+and the Cultural Heritage Data Space, Archives Portal Europe, Time Machine,
+ECHOES, EIT Culture & Creativity, NLnet/NGI, STARTS, Ars Electronica, EMAP,
+Epic MegaGrants, EuroHPC, EGI, EOSC, GÉANT, CERN, Fraunhofer, Demokritos and
+EU digital/education funding catalogues. New thematic tags distinguish
+research infrastructure, open-source/open-science and creative computing/XR.
+
+The solo scout includes additional creative and open-source catalogues as
+review-only leads; it does not infer individual eligibility, amount or
+deadline. The EGI/EuroHPC access schemes may provide compute resources
+rather than cash, conference calls are not grants, and institutional calls
+must not be treated as personal income. The CERN/Fraunhofer and National
+Theatre application directories are manual-review entries in project roles;
+generic graph scanning is bounded and may miss dynamic listings.
+Europeana's old PRO community page redirects to the current Network
+Association and Data Space; the registry uses the current URLs.
+Historical, future and dynamic listings require verification, and the graph
+does not automatically crawl candidate domains or claim current availability.
+ECHOES January 2027 and POLARIS January–March 2027 were announced future
+rounds, not confirmed open calls on 2026-12-17.
