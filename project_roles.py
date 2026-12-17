@@ -24,7 +24,7 @@ SOURCES = [
 ]
 CALL = re.compile(r"προσκλησ|προκηρυξ|εκδηλωση ενδιαφεροντοσ|ενεργοποιησ|call for|expression of interest|applications|vacanc|κενη θεση|κενεσ θεσεισ")
 ROLE = re.compile(r"μητρω|εμπειρογνωμον|αξιολογητ|ειδικ.{0,20}επιστημον|ερευνητικ.{0,25}(συνεργατ|προσωπικ)|συνεργαζομεν.{0,30}εκπαιδευτικ|επιστημονικ.{0,25}συνεργατ|τεχνικ.{0,25}συμβουλ|συμβασ.{0,45}(μισθωσ|εργου)|στελεχωσ|εξωτερικ.{0,20}συνεργατ|θεσ.{0,25}εργασ|expert|research (?:engineer|software|assistant)|consultant|contractor")
-REJECT = re.compile(r"αποτελεσμα|πρακτικ.{0,30}αξιολογ|καταταξ|κατακυρω|αναθεση|εγκριση.{0,25}πρακτικ|ενστασ|ανακλησ|ματαίωσ|ματαιωσ|προμηθει|expired|closed call|ληξη|award results|selection results|tender award|procurement")
+REJECT = re.compile(r"αποτελεσμα|πρακτικ.{0,30}αξιολογ|καταταξ|κατακυρω|αναθεση|εγκριση.{0,25}πρακτικ|ενστασ|ανακλησ|ματαίωσ|ματαιωσ|προμηθει|expired|closed call|\[ληξη\]|κλειστη προκηρυξη|award results|selection results|tender award|procurement")
 TECH = {
     "AI":r"τεχνητη νοημοσυνη|\b(?:ai|genai|machine learning)\b",
     "Software / IT":r"πληροφορικ|λογισμικ|πληροφοριακ.{0,15}συστημα|ηλεκτρονικ.{0,15}υπηρεσι|δικτυ|προγραμματισ|ψηφιακ|software|developer|devops|cloud|hpc",
