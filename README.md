@@ -155,3 +155,27 @@ parsing before reliable automated role extraction. The generic graph still
 performs bounded link discovery when permitted by robots.txt. No personal
 profiles are collected. Live crawler coverage, deadlines and eligibility
 remain subject to verification.
+
+
+### Broad engineering and Europeana discovery
+
+The scope is no longer limited to theatre: the registry now includes Europeana
+and the Cultural Heritage Data Space, Archives Portal Europe, Time Machine,
+ECHOES, EIT Culture & Creativity, NLnet/NGI, STARTS, Ars Electronica, EMAP,
+Epic MegaGrants, EuroHPC, EGI, EOSC, GÉANT, CERN, Fraunhofer, Demokritos and
+EU digital/education funding catalogues. New thematic tags distinguish
+research infrastructure, open-source/open-science and creative computing/XR.
+
+The solo scout includes additional creative and open-source catalogues as
+review-only leads; it does not infer individual eligibility, amount or
+deadline. The EGI/EuroHPC access schemes may provide compute resources
+rather than cash, conference calls are not grants, and institutional calls
+must not be treated as personal income. The CERN/Fraunhofer and National
+Theatre application directories are manual-review entries in project roles;
+generic graph scanning is bounded and may miss dynamic listings.
+Europeana's old PRO community page redirects to the current Network
+Association and Data Space; the registry uses the current URLs.
+Historical, future and dynamic listings require verification, and the graph
+does not automatically crawl candidate domains or claim current availability.
+ECHOES January 2027 and POLARIS January–March 2027 were announced future
+rounds, not confirmed open calls on 2026-12-17.
