@@ -21,6 +21,9 @@ SOURCES = [
     ("University of Nicosia", "https://careers.unic.ac.cy/jobs", "career"),
     ("Πανεπιστήμιο Θεσσαλίας · ΕΛΚΕ", "https://ee.uth.gr/el/recruitment-announcements", "catalogue"),
     ("Leeds Beckett University", "https://www.leedsbeckett.ac.uk/jobs", "career"),
+    ("ΕΛΚΕ Πανεπιστημίου Πελοποννήσου", "https://elke.uop.gr/category/%CE%B8%CE%AD%CF%83%CE%B5%CE%B9%CF%82-%CE%B5%CF%81%CE%B3%CE%B1%CF%83%CE%AF%CE%B1%CF%82/", "catalogue"),
+    ("ΕΚ Αθηνά · Προσκλήσεις", "https://www.athenarc.gr/el/new_positions", "catalogue"),
+    ("ΙΕΛ · Προσκλήσεις", "https://www.athenarc.gr/el/ilsp/new_positions", "catalogue"),
 ]
 CALL = re.compile(r"προσκλησ|προκηρυξ|εκδηλωση ενδιαφεροντοσ|ενεργοποιησ|call for|expression of interest|applications|vacanc|κενη θεση|κενεσ θεσεισ")
 ROLE = re.compile(r"μητρω|εμπειρογνωμον|αξιολογητ|ειδικ.{0,20}επιστημον|ερευνητικ.{0,25}(συνεργατ|προσωπικ)|συνεργαζομεν.{0,30}εκπαιδευτικ|επιστημονικ.{0,25}συνεργατ|τεχνικ.{0,25}συμβουλ|συμβασ.{0,45}(μισθωσ|εργου)|στελεχωσ|εξωτερικ.{0,20}συνεργατ|θεσ.{0,25}εργασ|expert|research (?:engineer|software|assistant)|consultant|contractor")
