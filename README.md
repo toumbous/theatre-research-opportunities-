@@ -103,3 +103,28 @@ private account or private dataset. No pay, eligibility, or open status is
 inferred. Known expired title dates and award/results notices are excluded.
 Source availability and detailed terms must be checked. Tests:
 `python -m unittest test_project_roles -v`.
+
+
+### Historical research-report discovery (December 2026)
+
+The expanded institutional source registry is seeded from public project
+consortia, rather than personal relationships. Source evidence:
+- NKUA Theatre Studies study guide archive: https://www.theatre.uoa.gr/spoydes/odigos_spoydon/
+- 2025–2026 guide, printed p. 174 (2024–2025 activities): IEP, Gender Drama-ID,
+  WAAE and the Children's University of Attica.
+- 2024–2025 guide, printed p. 180 (2023–2024 activities): DigiArts, LYRIQAS,
+  Gender Drama-ID, DUB-IN.
+- 2023–2024 guide, printed p. 180 (2022–2023 activities): the same consortium
+  projects (not four additional awards).
+- 2021–2022 guide, printed p. 202 (2020–2021 activities): ACTitude,
+  STEP UP-DC, IEP skills labs, LabMAT interactive documentary (ELIDEK).
+- STEP UP-DC consortium: https://www.stepup-dc.eu/partners/
+- DigiArts consortium: https://www.happinessacademy.eu/projects/digital-arts-dialogue
+- DUB-IN consortium: https://www.epr.eu/project/dub-in-the-transformative-power-of-my-voice/
+- Gender Drama-ID: https://www.cedeum.org/en/projekti/rodna-drama-id/
+- ACTitude: https://actitude-project.eu/about/
+- Creative Europe cooperation projects: https://creative-europe.culture.gr/creative-europe/ypo-programma-politismos/diasynoriaki-synergasia/
+- Historical reports establish institutional leads, not current open
+  opportunities or personal pay. Foreign careers sites marked manual in the
+  project-role scout may still be inspected by the graph as bounded HTML
+  catalogues. Dynamic listings and robots restrictions can limit coverage.
