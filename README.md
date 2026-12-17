@@ -91,3 +91,15 @@ Leonteios and NKUA Theology. IEP remains in the national catalogue.
   The model cannot approve sources, change URLs, or infer eligibility.
 - Run `python -m unittest test_research_graph -v` for fixture-based tests.
   Live site accessibility varies; failed sources are shown explicitly.
+
+
+### Project-role scout
+`project_roles.py` collects candidate expert-register, scientific collaborator
+and project-contract notices from current IEP, CTI, GRNET and NKUA ELKE
+catalogues. The historical IEP register, EKT registry and COSMOTE careers
+are manual-review links (not automated calls). Results appear in the personal
+opportunities tab via discovery.json. This tab and JSON are public, not a
+private account or private dataset. No pay, eligibility, or open status is
+inferred. Known expired title dates and award/results notices are excluded.
+Source availability and detailed terms must be checked. Tests:
+`python -m unittest test_project_roles -v`.
