@@ -50,9 +50,17 @@ SEEDS = [
     ("Παιδικό Πανεπιστήμιο Αττικής", "https://kidsuniversity.innovationattica.gr/", "opportunities"),
     ("Creative Europe Greece · cooperation projects", "https://creative-europe.culture.gr/creative-europe/ypo-programma-politismos/diasynoriaki-synergasia/", "network"),
     ("ΤΘΣ · Αρχείο ερευνητικών προγραμμάτων", "https://www.theatre.uoa.gr/ereyna/ereynitika_programmata/archeio_ereynitikon_programmaton", "network"),
+    ("AGORA Social Production", "https://agora.as/", "opportunities"),
+    ("InSEA · World Alliance", "https://www.insea.org/waae-world-alliance-for-arts-education/", "network"),
+    ("Arts in Society · Conference", "https://artsinsociety.com/2027-conference", "opportunities"),
+    ("Arts in Society · Publications", "https://artsinsociety.com/journals/call-for-papers", "opportunities"),
+    ("Περιφέρεια Αττικής · Προσκλήσεις", "https://www.pepattikis.gr/", "opportunities"),
+    ("ΕΚΠΑ · Μουσικές Σπουδές · LabMAT projects", "https://www.music.uoa.gr/ereyna/ereynitika_programmata_1", "network"),
+    ("DUB-IN · consortium", "https://www.epr.eu/project/dub-in-the-transformative-power-of-my-voice/", "network"),
+    ("Gender Drama-ID · project", "https://genderdramaid.eu/", "network"),
 ]
 CALL = re.compile(r"\b(?:open calls?|call for|apply (?:for|now)|applications|research partnerships?|vacancies|grants?|fellowships?|residencies|join our team|expression of interest)\b|προσκλησ|προκηρυξ|εκδηλωση ενδιαφεροντοσ|συνεργαστειτε|γινεισ μελοσ")
-EXCLUDE = re.compile(r"results|closed call|expired|ληξη|privacy|cookies|newsletter|registration for students|αποτελεσμα|καταταξ|σιτιση|ορκωμο|προφορικη υποστηριξη|φοιτητ|κατακυρω|προμηθει")
+EXCLUDE = re.compile(r"results|closed call|expired|\[ληξη\]|κλειστη προκηρυξη|privacy|cookies|newsletter|registration for students|αποτελεσμα|καταταξ|σιτιση|ορκωμο|προφορικη υποστηριξη|φοιτητ|κατακυρω|προμηθει")
 TOPICS = {
     "AI / digital": r"\b(ai|genai|digital|software|interactive|webxr|virtual reality|xr|animation|3d|games?|technology)\b|τεχνητη νοημοσυνη|ψηφιακ|διαδραστικ|λογισμικ|παιχνιδ",
     "Education": r"\b(education|educational|learning|pedagog\w*|teachers?|civic|school|children|young audiences)\b|εκπαιδευ|παιδαγωγ|μαθηση",
