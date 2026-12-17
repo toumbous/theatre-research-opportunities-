@@ -15,10 +15,16 @@ SOURCES = [
     ("ΕΚΤ · Μητρώο","https://registry.ekt.gr/tenders/invitation/invlist","directory"),
     ("ΕΛΚΕ ΕΚΠΑ · Απασχόληση","https://www.elke.uoa.gr/Prokirikseis_Apasxolisis","catalogue"),
     ("COSMOTE TELEKOM · Careers","https://www.cosmote.gr/static/otegroup/el/page/careers-home","career"),
+    ("GUnet", "https://www.gunet.gr/el/blog/", "catalogue"),
+    ("Ανοικτό Πανεπιστήμιο Κύπρου · Research", "https://www.ouc.ac.cy/index.php/el/the-university-4/oucvacancies/employment-positions-research", "catalogue"),
+    ("Ανοικτό Πανεπιστήμιο Κύπρου · Academic", "https://www.ouc.ac.cy/index.php/el/the-university-4/oucvacancies/academic", "catalogue"),
+    ("University of Nicosia", "https://careers.unic.ac.cy/jobs", "career"),
+    ("Πανεπιστήμιο Θεσσαλίας · ΕΛΚΕ", "https://ee.uth.gr/el/recruitment-announcements", "catalogue"),
+    ("Leeds Beckett University", "https://www.leedsbeckett.ac.uk/jobs", "career"),
 ]
-CALL = re.compile(r"προσκλησ|προκηρυξ|εκδηλωση ενδιαφεροντοσ|ενεργοποιησ|call for|expression of interest|applications|vacanc")
-ROLE = re.compile(r"μητρω|εμπειρογνωμον|αξιολογητ|επιστημονικ.{0,25}συνεργατ|τεχνικ.{0,25}συμβουλ|συμβασ.{0,45}(μισθωσ|εργου)|στελεχωσ|εξωτερικ.{0,20}συνεργατ|θεσ.{0,25}εργασ|expert|research (?:engineer|software|assistant)|consultant|contractor")
-REJECT = re.compile(r"αποτελεσμα|πρακτικ.{0,30}αξιολογ|καταταξ|κατακυρω|αναθεση|εγκριση.{0,25}πρακτικ|ενστασ|ανακλησ|ματαίωσ|ματαιωσ|προμηθει|award results|selection results|tender award|procurement")
+CALL = re.compile(r"προσκλησ|προκηρυξ|εκδηλωση ενδιαφεροντοσ|ενεργοποιησ|call for|expression of interest|applications|vacanc|κενη θεση|κενεσ θεσεισ")
+ROLE = re.compile(r"μητρω|εμπειρογνωμον|αξιολογητ|ειδικ.{0,20}επιστημον|ερευνητικ.{0,25}(συνεργατ|προσωπικ)|συνεργαζομεν.{0,30}εκπαιδευτικ|επιστημονικ.{0,25}συνεργατ|τεχνικ.{0,25}συμβουλ|συμβασ.{0,45}(μισθωσ|εργου)|στελεχωσ|εξωτερικ.{0,20}συνεργατ|θεσ.{0,25}εργασ|expert|research (?:engineer|software|assistant)|consultant|contractor")
+REJECT = re.compile(r"αποτελεσμα|πρακτικ.{0,30}αξιολογ|καταταξ|κατακυρω|αναθεση|εγκριση.{0,25}πρακτικ|ενστασ|ανακλησ|ματαίωσ|ματαιωσ|προμηθει|expired|closed call|ληξη|award results|selection results|tender award|procurement")
 TECH = {
     "AI":r"τεχνητη νοημοσυνη|\b(?:ai|genai|machine learning)\b",
     "Software / IT":r"πληροφορικ|λογισμικ|πληροφοριακ.{0,15}συστημα|ηλεκτρονικ.{0,15}υπηρεσι|δικτυ|προγραμματισ|ψηφιακ|software|developer|devops|cloud|hpc",
