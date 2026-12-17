@@ -297,6 +297,8 @@ def main():
         key=dedup_key(item["title"])
         unique[key]=item
     output={"updated_on":today.isoformat(),"sources":report,"items":sorted(unique.values(),key=lambda x:x["published"],reverse=True),"national":national_catalogues(today)}
+    from research_graph import discover_graph
+    output["research_graph"]=discover_graph(today)
     Path("discovery.json").write_text(json.dumps(output,ensure_ascii=False,indent=2),encoding="utf-8")
     print("Syndication feed results:",report)
 if __name__=="__main__": main()
