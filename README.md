@@ -128,3 +128,14 @@ consortia, rather than personal relationships. Source evidence:
   opportunities or personal pay. Foreign careers sites marked manual in the
   project-role scout may still be inspected by the graph as bounded HTML
   catalogues. Dynamic listings and robots restrictions can limit coverage.
+
+### Digital cultural heritage and research infrastructure expansion
+
+Official source provenance (reviewed December 17, 2026):
+- Digital culture grants: https://portal.culture.gov.gr/epichorigiseis/psifiakos-politismos/ (2027 round closed December 7, 2026; institutional eligibility).
+- NKUA Georgousopoulos archive: https://ancientdramalab.theatre.uoa.gr/ereyna/psifiopoiisi_kai_tekmiriosi_archeioy_kosta_georgoysopoyloy_1971_2024
+- Thymele: https://thymele-project.uop.gr/ (HFRI-funded consortium).
+- APOLLONIS: https://apollonis-infrastructure.gr/the-infrastructure/the-team/
+- CLARIN and DARIAH funding and Athena/ILSP contracts are official discovery sources, not verified open or individually eligible awards.
+- Jean Monnet modules: https://erasmus-plus.ec.europa.eu/programme-guide/part-b/jean-monnet-actions/higher-education-projects (2027 deadline February 3; HEI applicant).
+- Erasmus+ project search and downloadable lists are bounded HTML network seeds; dataset ingestion and organization-level historical statistics are not implemented.
