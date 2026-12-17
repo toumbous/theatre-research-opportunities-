@@ -139,3 +139,19 @@ Official source provenance (reviewed December 17, 2026):
 - CLARIN and DARIAH funding and Athena/ILSP contracts are official discovery sources, not verified open or individually eligible awards.
 - Jean Monnet modules: https://erasmus-plus.ec.europa.eu/programme-guide/part-b/jean-monnet-actions/higher-education-projects (2027 deadline February 3; HEI applicant).
 - Erasmus+ project search and downloadable lists are bounded HTML network seeds; dataset ingestion and organization-level historical statistics are not implemented.
+
+
+### International creative research and project roles
+
+Added 11 institutional seed pages and five project-role catalogue entries:
+University of Florida CAME (partnerships, research, Maker in Residence and
+partners), Digital Worlds Institute, Hellenic American Project, FORTH IMS
+and ICS, ELIAMEP, CNRS employment, and IKY scholarship announcements.
+CAME's partnership page is an institutional contact route, not a funded call.
+Historical residency pages and research directories are discovery evidence,
+not verified open or paid opportunities. FORTH ICS and CNRS are manual-review
+directories in the project-role scout: their listing formats require dedicated
+parsing before reliable automated role extraction. The generic graph still
+performs bounded link discovery when permitted by robots.txt. No personal
+profiles are collected. Live crawler coverage, deadlines and eligibility
+remain subject to verification.
