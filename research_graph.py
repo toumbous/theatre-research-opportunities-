@@ -126,12 +126,15 @@ SEEDS = [
     ("Erasmus+ · 2027 calls", "https://erasmus-plus.ec.europa.eu/resources-and-tools/documents-and-guidelines/call-for-proposals-2027-erasmus-programme", "opportunities"),
     ("EU · AI Factories", "https://digital-strategy.ec.europa.eu/en/policies/ai-factories", "network"),
 ]
-CALL = re.compile(r"\b(?:open calls?|call for|apply (?:for|now)|applications|research partnerships?|vacancies|grants?|fellowships?|residencies|join our team|expression of interest)\b|προσκλησ|προκηρυξ|εκδηλωση ενδιαφεροντοσ|συνεργαστειτε|γινεισ μελοσ")
+CALL = re.compile(r"\b(?:open calls?|call for|apply (?:for|now)|applications|research partnerships?|vacancies|grants?|fellowships?|residenc(?:y|ies)|funding|join our team|expression of interest)\b|προσκλησ|προκηρυξ|εκδηλωση ενδιαφεροντοσ|συνεργαστειτε|γινεισ μελοσ")
 EXCLUDE = re.compile(r"results|closed call|expired|\[ληξη\]|κλειστη προκηρυξη|privacy|cookies|newsletter|registration for students|αποτελεσμα|καταταξ|σιτιση|ορκωμο|προφορικη υποστηριξη|φοιτητ|κατακυρω|προμηθει")
 TOPICS = {
     "AI / digital": r"\b(ai|genai|digital|software|interactive|webxr|virtual reality|xr|animation|3d|games?|technology)\b|τεχνητη νοημοσυνη|ψηφιακ|διαδραστικ|λογισμικ|παιχνιδ",
     "Education": r"\b(education|educational|learning|pedagog\w*|teachers?|civic|school|children|young audiences)\b|εκπαιδευ|παιδαγωγ|μαθηση",
     "Arts / humanities": r"\b(theatre|theater|arts?|culture|creative|performance|humanities|heritage|dramaturgy)\b|θεατρ|πολιτισ|τεχν|ανθρωπιστικ",
+    "Research infrastructure": r"\b(?:hpc|high.performance computing|cloud|devops|supercomput\w*|distributed systems?|research infrastructures?|scientific computing|data spaces?|cybersecurity|kubernetes)\b|υπολογιστικ.{0,20}υποδομ|υπερυπολογιστ|κυβερνοασφαλ",
+    "Open source / open science": r"\b(?:open.source|open science|open data|open hardware|research software|reproducib\w*|software supply chain)\b|ανοικτ.{0,20}(λογισμικ|δεδομεν|επιστημ)",
+    "Creative computing / XR": r"\b(?:creative technolog\w*|creative computing|mixed reality|extended reality|augmented reality|motion capture|serious games?|game development|digital twins?|3d|webxr|immersive)\b|τρισδιαστατ|επαυξημεν|εικονικ.{0,20}πραγματικ",
     "Research / funding": r"\b(research|funding|grants?|fellowships?|partnerships?|experts?|residencies)\b|ερευν|χρηματοδοτ|επιστημονικ|εμπειρογνωμον",
 }
 BLOCKED = {"facebook.com","instagram.com","youtube.com","youtu.be","linkedin.com","twitter.com","x.com","tiktok.com","vimeo.com","google.com","google.gr","wix.com","wixsite.com","wordpress.com","sharethis.com","mailto.com"}
