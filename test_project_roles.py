@@ -22,3 +22,7 @@ class ProjectRolesTests(unittest.TestCase):
         with patch("project_roles.SOURCES",[("Archive","https://example.org/","archive")]):
             report=discover_roles(dt.date(2026,12,17),lambda url:self.fail("archive crawled"))
         self.assertEqual(report["sources"][0]["status"],"manual_review")
+
+    def test_expiry_label_not_deadline_word(self):
+        self.assertIsNone(classify("[ΛΗΞΗ] Πρόσκληση για ερευνητικό συνεργάτη"))
+        self.assertIsNotNone(classify("Πρόσκληση για ερευνητικό συνεργάτη – λήξη υποβολής αιτήσεων 20/01/2027"))
